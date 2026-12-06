@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tideline Lantern — a point and click harbor tale</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #10262f;
+    color: #fff6df;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 8px 0 0;
+    letter-spacing: 1px;
+  }
+  p {
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #cfe8ec;
+  }
+  canvas {
+    width: min(1280px, 100vw);
+    height: auto;
+    aspect-ratio: 1280 / 720;
+    display: block;
+    cursor: none;
+    border: 3px solid #d9a441;
+    border-radius: 10px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    background: #7fc4c9;
+  }
+</style>
+</head>
+<body>
+<h1 id="game-title">The Tideline Lantern</h1>
+<canvas id="game" width="1280" height="720"></canvas>
+<p id="game-help">Click to walk and use. Click an inventory object to hold it. Press J for the journal, 1–4 for dialogue choices.</p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
