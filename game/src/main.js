@@ -1,0 +1,441 @@
+// main.js — the boot, the loop and every click in Tidehollow.
+// One job: wire canvas, mouse, keyboard and scenes together so a click
+// walks Nara there and the story answers the moment she arrives.
+
+import { PALETTE, STAGE, TYPE, roundRectPath } from './config.js';
+import { seedFromLocation } from './random.js';
+import { objectiveForState } from './scenes.js';
+import {
+  aimLensToBearing,
+  chooseRudeDialogue,
+  chooseWaitForTide,
+  cleanLensWithCloth,
+  createGameState,
+  fillOilCanAtPump,
+  fillReservoirFromCan,
+  giveItem,
+  hasItem,
+  lightLampWithMatches,
+  npcRemembersReturnedCompass,
+  removeItem,
+  returnCompassToMiro,
+  ringBellLong,
+  ringBellShort,
+  trimWickWithShears,
+} from './puzzles.js';
+import { paintScene } from './paint.js';
+import { drawMiro, drawNara, drawWalkDestination, updateHeroWalk, walkHeroTo } from './actors.js';
+import { drawHoverChip, drawHotspotHighlights, drawVerbCursor, hotspotAtPoint } from './hotspots.js';
+import { drawInventoryStrip, inventorySlotRects, selectInventoryItem } from './inventory.js';
+import { closeDialogue, dialogueChoiceRects, drawDialogueBox, sayLine } from './dialogue.js';
+import { drawJournalPanel, journalButtonRect, recordHintInJournal, toggleJournal } from './journal.js';
+import { playBellLong, playBellShort, playClickSound, playFlareSound, playFleetAnswer, playLampLitChord, playSplashSound, wakeAudio } from './audio.js';
+import { shotNameFromLocation, stageShotByName } from './shots.js';
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const state = createGameState(seedFromLocation());
+let lastFrame = 0;
+
+function setMessage(text) {
+  state.message = text;
+  state.messageUntil = state.time + 6;
+}
+
+function narrate(text) {
+  closeDialogue(state);
+  setMessage(text);
+}
+
+function talkToMiro() {
+  const f = state.flags;
+  if (hasItem(state, 'compass') && !f.compassReturned) {
+    const thanks = returnCompassToMiro(state);
+    recordHintInJournal(state, 'Miro', 'Trim the wick first, or she\'ll flare.');
+    recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
+    sayLine(state, 'Miro', thanks, [
+      { label: 'Thank you, Miro.', action: 'thanks' },
+      { label: 'How do I fill it?', action: 'fillhelp' },
+    ]);
+    return;
+  }
+  if (npcRemembersReturnedCompass(state)) {
+    sayLine(state, 'Miro', f.oilSpent
+      ? 'The oil is spent, keeper. The tide gate still offers its grey mercy.'
+      : 'You fished my compass out of the tide-gap. I won\'t forget it. The pump wants two short, one long.', [
+      { label: 'Thank you, Miro.', action: 'thanks' },
+      { label: 'How do I fill it?', action: 'fillhelp' },
+    ]);
+    return;
+  }
+  if (f.rudeToMiro) {
+    sayLine(state, 'Miro', 'The long way round, keeper. My gangway stays up until that compass is home.');
+    return;
+  }
+  f.metMiro = true;
+  sayLine(state, 'Miro', 'No light, no fleet, Nara — and the tide won\'t wait. My compass slipped through the boards.', [
+    { label: 'I\'ll fish it out, Miro.', action: 'kind' },
+    { label: 'Move your boat, old man.', action: 'rude' },
+  ]);
+}
+
+function runDialogueChoice(action) {
+  playClickSound();
+  if (action === 'kind') {
+    recordHintInJournal(state, 'Miro', 'My compass slipped through the cracked boards.');
+    sayLine(state, 'Miro', 'Good heart. The supply crate holds a boat hook — mind the tide-gap.');
+  } else if (action === 'rude') {
+    sayLine(state, 'Miro', chooseRudeDialogue(state));
+  } else if (action === 'thanks') {
+    sayLine(state, 'Miro', 'Light her bright, keeper. The fleet is listening for you.');
+  } else if (action === 'fillhelp') {
+    recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
+    sayLine(state, 'Miro', 'Ring the tide bell: two short, one long. The token opens the pump.');
+  } else if (action === 'waittide') {
+    narrate(chooseWaitForTide(state));
+  } else if (action === 'keepworking') {
+    sayLine(state, 'Nara', 'Not yet. The lamp still has a chance.');
+  } else if (action.startsWith('aim')) {
+    const bearing = Number.parseInt(action.slice(3), 10);
+    const result = aimLensToBearing(state, bearing);
+    if (result.won) playFleetAnswer();
+    narrate(result.text);
+  }
+}
+
+function useDockHotspot(id) {
+  const f = state.flags;
+  if (id === 'crate') {
+    if (!f.hookTaken) {
+      f.hookTaken = true;
+      f.matchesTaken = true;
+      giveItem(state, 'hook');
+      giveItem(state, 'matches');
+      state.puzzlesSolved += 1;
+      narrate('Inside: a boat hook and a dry tin of matches.');
+    } else narrate('The crate is empty now, smelling of rope and tar.');
+  } else if (id === 'boards') {
+    if (f.compassFound) narrate('Only dark water moves under the boards now.');
+    else if (!hasItem(state, 'hook')) narrate('Something brass glints below — too deep for fingers. You need a hook.');
+    else {
+      f.compassFound = true;
+      giveItem(state, 'compass');
+      state.puzzlesSolved += 1;
+      playSplashSound();
+      narrate('The hook catches! You fish out Miro\'s brass compass.');
+    }
+  } else if (id === 'bell') {
+    playBellShort();
+    const result = ringBellShort(state);
+    narrate(f.bellKnown || npcRemembersReturnedCompass(state) ? result.text : 'A short ring rolls over the harbor. Someone must know the signal.');
+  } else if (id === 'bellrope') {
+    playBellLong();
+    const result = ringBellLong(state);
+    narrate(f.bellKnown || npcRemembersReturnedCompass(state) ? result.text : 'A long ring rolls over the harbor. Someone must know the signal.');
+  } else if (id === 'miro') {
+    talkToMiro();
+  } else if (id === 'gangway') {
+    if (f.rudeToMiro && !f.compassReturned) narrate('Miro keeps the gangway raised. The storehouse path is open.');
+    else {
+      state.scene = 'ferry';
+      walkHeroTo(state, 180, 530);
+      narrate('You cross to the ferry and the tide gate.');
+    }
+  } else if (id === 'storepath') {
+    state.scene = 'ferry';
+    walkHeroTo(state, 180, 530);
+    narrate('The long way round: past the storehouse to the tide gate.');
+  } else if (id === 'lighthousedoor') {
+    state.scene = 'lamproom';
+    walkHeroTo(state, 1080, 530);
+    narrate('The lighthouse door sighs open. The lamp room waits above.');
+  }
+}
+
+function useLampRoomHotspot(id) {
+  const f = state.flags;
+  if (id === 'drawer') {
+    if (!f.shearsTaken) {
+      f.shearsTaken = true;
+      f.clothTaken = true;
+      giveItem(state, 'shears');
+      giveItem(state, 'cloth');
+      state.puzzlesSolved += 1;
+      narrate('The drawer holds wick shears and a soft lens cloth.');
+    } else narrate('The drawer is empty. The tools are in your hands.');
+  } else if (id === 'window') {
+    narrate('Far out, the festival fleet waits in the dusk, flags furled.');
+  } else if (id === 'wick') {
+    narrate(trimWickWithShears(state));
+  } else if (id === 'reservoir') {
+    narrate(fillReservoirFromCan(state));
+  } else if (id === 'lens') {
+    if (!f.lampLit) narrate(cleanLensWithCloth(state));
+    else {
+      sayLine(state, 'Nara', f.chartRead ? 'The chart order: 40, then 95, then 150. Aim the lens.' : 'The lens can turn. The tide chart knows the bearings.', [
+        { label: 'Aim 40°', action: 'aim40' },
+        { label: 'Aim 95°', action: 'aim95' },
+        { label: 'Aim 150°', action: 'aim150' },
+        { label: 'Aim 180°', action: 'aim180' },
+      ]);
+    }
+  } else if (id === 'lamp') {
+    const result = lightLampWithMatches(state);
+    if (result.flare) playFlareSound();
+    if (result.ok && f.lampLit) playLampLitChord();
+    narrate(result.text);
+  } else if (id === 'stairs') {
+    state.scene = 'dock';
+    walkHeroTo(state, 1000, 520);
+    narrate('Down the iron stairs to the dock.');
+  }
+}
+
+function useFerryHotspot(id) {
+  const f = state.flags;
+  if (id === 'chart') {
+    f.chartRead = true;
+    recordHintInJournal(state, 'Tide chart', 'Fleet bearings in order: 40, 95, 150.');
+    narrate('The tide chart reads: fleet bearings 40°, 95°, 150° — in that order.');
+  } else if (id === 'pump') {
+    narrate(fillOilCanAtPump(state));
+  } else if (id === 'gate') {
+    sayLine(state, 'Nara', 'Open the gate and wait for the tide? The fleet would anchor far away.', [
+      { label: 'Wait for the tide', action: 'waittide' },
+      { label: 'Keep working', action: 'keepworking' },
+    ]);
+  } else if (id === 'barrels') {
+    narrate('Festival barrels, painted and waiting for a homecoming.');
+  } else if (id === 'backdock') {
+    state.scene = 'dock';
+    walkHeroTo(state, 330, 505);
+    narrate('Back across the gangway to the dock.');
+  }
+}
+
+function useHotspot(spot) {
+  if (state.scene === 'dock') useDockHotspot(spot.id);
+  else if (state.scene === 'lamproom') useLampRoomHotspot(spot.id);
+  else if (state.scene === 'ferry') useFerryHotspot(spot.id);
+}
+
+function pointInRect(x, y, rect) {
+  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
+}
+
+function restartGame() {
+  const fresh = createGameState(state.seed);
+  Object.assign(state, fresh);
+  setMessage('Dusk again. The lamp is dark, and the fleet is waiting.');
+}
+
+export function handleGameClick(x, y) {
+  wakeAudio();
+  state.clicks += 1;
+  if (state.ending) {
+    restartGame();
+    return;
+  }
+  for (const rect of dialogueChoiceRects(state)) {
+    if (pointInRect(x, y, rect)) {
+      runDialogueChoice(rect.choice.action);
+      return;
+    }
+  }
+  if (state.dialogue && y >= 548 && y < 656) {
+    closeDialogue(state);
+    return;
+  }
+  const journalButton = journalButtonRect();
+  if (pointInRect(x, y, journalButton)) {
+    toggleJournal(state);
+    playClickSound();
+    return;
+  }
+  for (const slot of inventorySlotRects(state)) {
+    if (pointInRect(x, y, slot)) {
+      selectInventoryItem(state, slot.item);
+      playClickSound();
+      setMessage(state.selected ? 'In hand: ' + slot.item + '. Click where to use it.' : 'Hands empty.');
+      return;
+    }
+  }
+  if (y >= 548) return;
+  const spot = hotspotAtPoint(state, x, y);
+  if (spot) {
+    state.pending = spot.id;
+    walkHeroTo(state, spot.walkTo.x, spot.walkTo.y);
+    playClickSound();
+    return;
+  }
+  state.pending = null;
+  walkHeroTo(state, x, y);
+}
+
+function canvasPoint(event) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (event.clientX - rect.left) * STAGE.width / rect.width,
+    y: (event.clientY - rect.top) * STAGE.height / rect.height,
+  };
+}
+
+function drawObjectiveBar() {
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,246,223,0.94)';
+  roundRectPath(ctx, 16, 12, 820, 44, 10);
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.woodDark;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = TYPE.objective;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(objectiveForState(state), 32, 35);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = TYPE.label;
+  ctx.textAlign = 'right';
+  ctx.fillText('THE TIDELINE LANTERN', 1264, 35);
+  ctx.restore();
+}
+
+function drawEndingBanner() {
+  if (!state.ending) return;
+  const won = state.ending === 'win';
+  ctx.save();
+  ctx.fillStyle = won ? 'rgba(23,48,60,0.9)' : 'rgba(40,48,54,0.92)';
+  roundRectPath(ctx, 90, 84, 660, 164, 20);
+  ctx.fill();
+  ctx.strokeStyle = won ? PALETTE.sun : '#9db3b8';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.fillStyle = won ? '#ffe9a8' : '#e8e8e8';
+  ctx.font = '700 52px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(won ? 'THE FLEET IS HOME' : 'THE LIGHT STAYS DARK', 420, 140);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '600 25px Georgia, serif';
+  ctx.fillText(won
+    ? 'Bearings lit 3/3 · Puzzles solved ' + state.puzzlesSolved + ' · Clicks ' + state.clicks
+    : 'The fleet anchors far away. Click to try again.', 420, 192);
+  ctx.font = '600 21px Verdana, sans-serif';
+  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, 226);
+  ctx.restore();
+}
+
+function renderGame() {
+  paintScene(ctx, state);
+  if (state.scene === 'dock' || state.ending === 'win') {
+    drawMiro(ctx, state.ending === 'win' ? 560 : 195, state.ending === 'win' ? 530 : 452, state, npcRemembersReturnedCompass(state));
+  }
+  drawWalkDestination(ctx, state);
+  drawNara(ctx, state);
+  if (!state.ending) drawHotspotHighlights(ctx, state);
+  drawObjectiveBar();
+  drawEndingBanner();
+  drawDialogueBox(ctx, state);
+  drawInventoryStrip(ctx, state);
+  drawJournalPanel(ctx, state);
+  drawHoverChip(ctx, state);
+  drawVerbCursor(ctx, state);
+}
+
+function updateGame(dt) {
+  if (state.paused) return;
+  state.time += dt;
+  const arrived = updateHeroWalk(state, dt);
+  if (arrived && state.pending) {
+    const id = state.pending;
+    state.pending = null;
+    useHotspot({ id });
+  }
+  if (state.message && state.time > state.messageUntil && !state.dialogue) {
+    state.message = '';
+  }
+}
+
+function gameLoop(timestamp) {
+  const dt = Math.min(0.05, lastFrame ? (timestamp - lastFrame) / 1000 : 0.016);
+  lastFrame = timestamp;
+  updateGame(dt);
+  renderGame();
+  window.requestAnimationFrame(gameLoop);
+}
+
+canvas.addEventListener('mousemove', (event) => {
+  const point = canvasPoint(event);
+  state.mouse.x = point.x;
+  state.mouse.y = point.y;
+  state.mouse.inside = true;
+  state.hover = point.y < 548 ? hotspotAtPoint(state, point.x, point.y) : null;
+});
+
+canvas.addEventListener('mouseleave', () => {
+  state.mouse.inside = false;
+  state.hover = null;
+});
+
+canvas.addEventListener('click', (event) => {
+  const point = canvasPoint(event);
+  handleGameClick(point.x, point.y);
+});
+
+window.addEventListener('keydown', (event) => {
+  if (event.key === 'j' || event.key === 'J') toggleJournal(state);
+  else if (event.key === 'Escape') {
+    closeDialogue(state);
+    state.journalOpen = false;
+    state.selected = null;
+  } else if (event.key >= '1' && event.key <= '4') {
+    const rects = dialogueChoiceRects(state);
+    const index = Number.parseInt(event.key, 10) - 1;
+    if (rects[index]) runDialogueChoice(rects[index].choice.action);
+  }
+});
+
+window.__game = {
+  state,
+  clickAt: handleGameClick,
+  hoverAt(x, y) {
+    state.mouse.x = x;
+    state.mouse.y = y;
+    state.mouse.inside = true;
+    state.hover = hotspotAtPoint(state, x, y);
+  },
+  snapshot() {
+    return {
+      scene: state.scene,
+      ending: state.ending,
+      inventory: [...state.inventory],
+      selected: state.selected,
+      dialogue: state.dialogue ? state.dialogue.speaker + ': ' + state.dialogue.text : '',
+      choices: state.dialogue ? state.dialogue.choices.map((choice) => choice.label) : [],
+      flags: { ...state.flags, bellPattern: [...state.flags.bellPattern], bearingsDone: [...state.flags.bearingsDone] },
+      hero: { x: Math.round(state.hero.x), y: Math.round(state.hero.y), walking: state.hero.walking },
+      message: state.message,
+      journal: [...state.journal],
+      clicks: state.clicks,
+      puzzlesSolved: state.puzzlesSolved,
+    };
+  },
+};
+
+const shotName = shotNameFromLocation();
+if (shotName) {
+  document.getElementById('game-title').style.display = 'none';
+  document.getElementById('game-help').style.display = 'none';
+  canvas.style.border = 'none';
+  canvas.style.borderRadius = '0';
+  document.body.style.justifyContent = 'flex-start';
+  document.body.style.gap = '0';
+}
+if (shotName && stageShotByName(state, shotName)) {
+  renderGame();
+  window.__shotReady = true;
+} else {
+  setMessage('Dusk at Tidehollow. The lighthouse is dark — and the fleet is coming home.');
+  window.__shotReady = true;
+}
+window.requestAnimationFrame(gameLoop);
