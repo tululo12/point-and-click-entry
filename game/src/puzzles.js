@@ -1,6 +1,7 @@
 // puzzles.js — the story chain that turns a dark lamp into a homecoming.
 // One job: hold game state and every rule that changes it, so the tale
-// is solved from its own reasons rather than by trying everything.
+// is solved from its own reasons rather than by trying everything —
+// down to how brightly each homecoming ship answers the lit bearings.
 
 import { FLEET_BEARINGS } from './scenes.js';
 
@@ -21,6 +22,7 @@ export function createGameState(seed) {
     dialogue: null,
     journal: [],
     journalOpen: false,
+    journalMini: false,
     message: '',
     messageUntil: 0,
     ending: null,
@@ -50,6 +52,14 @@ export function createGameState(seed) {
       lensBearing: 0,
     },
   };
+}
+
+export function fleetLampSequence(state) {
+  const lit = state.flags.bearingsDone.length;
+  return [0.35, 0.5, 0.65, 0.8, 0.95, 1.1].map((base, index) => {
+    const answered = index < lit * 2;
+    return answered ? base + 0.55 : base;
+  });
 }
 
 export function giveItem(state, item) {

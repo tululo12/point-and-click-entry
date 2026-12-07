@@ -1,11 +1,12 @@
 // shots.js — staged moments that show the real game at its clearest.
 // One job: drive the true state into each screenshot scene by actions,
-// then hold still so the capture is the game itself, never a mockup.
+// then hold still so the capture is the game itself, never a mockup —
+// Miro's shot even peeks at the journal the way a player would.
 
 import { hotspotById } from './scenes.js';
 import { chooseWaitForTide, giveItem, returnCompassToMiro } from './puzzles.js';
 import { sayLine } from './dialogue.js';
-import { recordHintInJournal } from './journal.js';
+import { recordHintInJournal, toggleJournal } from './journal.js';
 
 export function shotNameFromLocation() {
   const params = new URLSearchParams(window.location.search);
@@ -116,6 +117,7 @@ export function stageMiroShot(state) {
     { label: 'How do I fill it?', action: 'fillhelp' },
     { label: 'No time to chat.', action: 'brusque' },
   ]);
+  toggleJournal(state);
   freezeForShot(state, 7.75);
 }
 

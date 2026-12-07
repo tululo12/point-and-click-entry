@@ -1,5 +1,6 @@
 // journal.js — Nara's notebook, where the story keeps its own clues.
-// One job: record hints word for word and show them again on request.
+// One job: record hints word for word and show them again on request —
+// a small peek at the last two hints, or the full open notebook.
 
 import { PALETTE, TYPE, roundRectPath } from './config.js';
 
@@ -13,7 +14,56 @@ export function journalHasHint(state, fragment) {
 }
 
 export function toggleJournal(state) {
-  state.journalOpen = !state.journalOpen;
+  if (!state.journalOpen && !state.journalMini) {
+    state.journalMini = true;
+  } else if (state.journalMini) {
+    state.journalMini = false;
+    state.journalOpen = true;
+  } else {
+    state.journalOpen = false;
+  }
+}
+
+export function closeJournal(state) {
+  state.journalOpen = false;
+  state.journalMini = false;
+}
+
+export function drawJournalMiniPanel(ctx, state) {
+  if (!state.journalMini) return;
+  const lines = state.journal.slice(-2);
+  if (lines.length === 0) return;
+  const x = 672;
+  const y = 64;
+  const w = 322;
+  const h = 52 + lines.length * 46;
+  ctx.save();
+  ctx.shadowColor = 'rgba(23,48,60,0.35)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 5;
+  roundRectPath(ctx, x, y, w, h, 12);
+  ctx.fillStyle = PALETTE.paper;
+  ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = PALETTE.woodDark;
+  ctx.lineWidth = 3;
+  roundRectPath(ctx, x, y, w, h, 12);
+  ctx.stroke();
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = '700 21px Georgia, "Times New Roman", serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText("Nara's journal", x + 16, y + 10);
+  ctx.strokeStyle = PALETTE.brass;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 16, y + 38);
+  ctx.lineTo(x + w - 16, y + 38);
+  ctx.stroke();
+  ctx.font = TYPE.small;
+  lines.forEach((line, index) => {
+    wrapJournalLine(ctx, line, x + 16, y + 46 + index * 46, w - 32);
+  });
 }
 
 export function drawJournalPanel(ctx, state) {

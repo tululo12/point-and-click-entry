@@ -28,7 +28,7 @@ import { drawMiro, drawNara, drawWalkDestination, updateHeroWalk, walkHeroTo } f
 import { drawHoverChip, drawHotspotHighlights, drawVerbCursor, hotspotAtPoint } from './hotspots.js';
 import { drawInventoryStrip, inventorySlotRects, selectInventoryItem } from './inventory.js';
 import { closeDialogue, dialogueChoiceRects, drawDialogueBox, sayLine } from './dialogue.js';
-import { drawJournalPanel, journalButtonRect, recordHintInJournal, toggleJournal } from './journal.js';
+import { closeJournal, drawJournalMiniPanel, drawJournalPanel, journalButtonRect, recordHintInJournal, toggleJournal } from './journal.js';
 import { playBellLong, playBellShort, playClickSound, playFlareSound, playFleetAnswer, playLampLitChord, playSplashSound, wakeAudio } from './audio.js';
 import { shotNameFromLocation, stageShotByName } from './shots.js';
 
@@ -346,7 +346,7 @@ function drawEndingBanner() {
 function renderGame() {
   paintScene(ctx, state);
   if (state.scene === 'dock' || state.ending) {
-    drawMiro(ctx, state.ending ? 580 : 195, state.ending ? 532 : 452, state, npcRemembersReturnedCompass(state), state.ending ? 1.2 : 1);
+    drawMiro(ctx, state.ending ? 580 : 195, state.ending ? 532 : 452, state, npcRemembersReturnedCompass(state), state.ending ? 1.26 : 1);
   }
   drawWalkDestination(ctx, state);
   drawNara(ctx, state);
@@ -355,6 +355,7 @@ function renderGame() {
   drawEndingBanner();
   drawDialogueBox(ctx, state);
   drawInventoryStrip(ctx, state);
+  drawJournalMiniPanel(ctx, state);
   drawJournalPanel(ctx, state);
   drawHoverChip(ctx, state);
   drawVerbCursor(ctx, state);
@@ -404,7 +405,7 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'j' || event.key === 'J') toggleJournal(state);
   else if (event.key === 'Escape') {
     closeDialogue(state);
-    state.journalOpen = false;
+    closeJournal(state);
     state.selected = null;
   } else if (event.key >= '1' && event.key <= '4') {
     const rects = dialogueChoiceRects(state);
@@ -434,6 +435,8 @@ window.__game = {
       hero: { x: Math.round(state.hero.x), y: Math.round(state.hero.y), walking: state.hero.walking },
       message: state.message,
       journal: [...state.journal],
+      journalOpen: state.journalOpen,
+      journalMini: state.journalMini,
       clicks: state.clicks,
       puzzlesSolved: state.puzzlesSolved,
     };

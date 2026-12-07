@@ -4,6 +4,7 @@
 
 import { PALETTE, roundRectPath } from './config.js';
 import { gullFlight, sparkleField } from './random.js';
+import { fleetLampSequence } from './puzzles.js';
 
 export function paintScene(ctx, state) {
   if (state.scene === 'dock') paintDockAtDusk(ctx, state);
@@ -21,16 +22,16 @@ function paintDuskSky(ctx, top, mid, low) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 1280, 548);
   ctx.beginPath();
-  ctx.arc(250, 330, 84, 0, Math.PI * 2);
+  ctx.arc(250, 330, 96, 0, Math.PI * 2);
   ctx.fillStyle = PALETTE.sun;
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(250, 330, 124, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,233,168,0.34)';
+  ctx.arc(250, 330, 140, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,240,180,0.42)';
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(250, 330, 186, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,243,196,0.24)';
+  ctx.arc(250, 330, 208, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,246,204,0.30)';
   ctx.fill();
 }
 
@@ -40,11 +41,11 @@ function paintSeaSparkles(ctx, state, top) {
   sea.addColorStop(1, PALETTE.seaDeep);
   ctx.fillStyle = sea;
   ctx.fillRect(0, top, 1280, 470 - top);
-  for (const dot of sparkleField(state.seed, 210, 1280, top + 8, 462)) {
+  for (const dot of sparkleField(state.seed, 270, 1280, top + 8, 462)) {
     const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(state.time * 1.7 + dot.phase));
     ctx.globalAlpha = twinkle;
     ctx.fillStyle = PALETTE.foam;
-    ctx.fillRect(dot.x, dot.y, dot.size * 5, 3);
+    ctx.fillRect(dot.x, dot.y, dot.size * 6.5, 3.6);
   }
   ctx.globalAlpha = 1;
   paintFoamWaves(ctx, state, top);
@@ -80,10 +81,10 @@ function paintGlintColumn(ctx, state, top, centerX) {
   for (let i = 0; i < 32; i += 1) {
     const y = top + 8 + i * 3.8;
     if (y > 464) break;
-    const spread = 18 + i * 4.2;
+    const spread = 22 + i * 5;
     const x = centerX + Math.sin(i * 2.7 + state.time * 2.1) * spread * 0.55;
-    const w = 38 + i * 3.4;
-    ctx.globalAlpha = 0.5 + 0.32 * Math.abs(Math.sin(state.time * 2.4 + i * 1.3));
+    const w = 46 + i * 4.2;
+    ctx.globalAlpha = 0.58 + 0.34 * Math.abs(Math.sin(state.time * 2.4 + i * 1.3));
     ctx.fillStyle = PALETTE.glintGold;
     ctx.fillRect(x - w / 2, y, w, 3.4);
   }
@@ -91,11 +92,11 @@ function paintGlintColumn(ctx, state, top, centerX) {
   ctx.globalAlpha = 1;
 }
 
-function paintGulls(ctx, state) {
+function paintGulls(ctx, state, count = 5) {
   ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 3.5;
   ctx.lineCap = 'round';
-  for (let i = 0; i < 5; i += 1) {
+  for (let i = 0; i < count; i += 1) {
     const gull = gullFlight(state.seed, i);
     const x = ((gull.offset + state.time * gull.speed) % 1500) - 110;
     const y = gull.laneY + Math.sin(state.time * 1.3 + i) * 8;
@@ -108,7 +109,7 @@ function paintGulls(ctx, state) {
   }
 }
 
-function paintBunting(ctx, x1, y1, x2, y2, time) {
+function paintBunting(ctx, x1, y1, x2, y2, time, scale = 1) {
   const colors = [PALETTE.coral, PALETTE.sun, PALETTE.teal, '#ff8fb2', PALETTE.leaf];
   ctx.strokeStyle = 'rgba(23,48,60,0.7)';
   ctx.lineWidth = 3;
@@ -122,9 +123,9 @@ function paintBunting(ctx, x1, y1, x2, y2, time) {
     const y = y1 + (y2 - y1) * t + Math.sin(t * Math.PI) * 30 + Math.sin(time * 3 + i) * 2;
     ctx.fillStyle = colors[i % colors.length];
     ctx.beginPath();
-    ctx.moveTo(x - 11, y);
-    ctx.lineTo(x + 11, y);
-    ctx.lineTo(x, y + 24);
+    ctx.moveTo(x - 11 * scale, y);
+    ctx.lineTo(x + 11 * scale, y);
+    ctx.lineTo(x, y + 24 * scale);
     ctx.closePath();
     ctx.fill();
   }
@@ -190,21 +191,32 @@ function paintLighthouse(ctx, state, lit) {
     ctx.fillStyle = 'rgba(255,243,196,0.55)';
     ctx.fill();
   } else if (state.scene !== 'endingDark') {
-    const sweep = Math.sin(state.time * 0.7) * 14;
-    const faint = ctx.createLinearGradient(x, 104, 320, 330);
-    faint.addColorStop(0, 'rgba(255,243,196,0.30)');
-    faint.addColorStop(1, 'rgba(255,243,196,0.02)');
+    const sweep = Math.sin(state.time * 0.7) * 22;
+    const faint = ctx.createLinearGradient(x, 104, 200, 380);
+    faint.addColorStop(0, 'rgba(255,248,214,0.68)');
+    faint.addColorStop(1, 'rgba(255,248,214,0.08)');
     ctx.fillStyle = faint;
     ctx.beginPath();
-    ctx.moveTo(x - 24, 96);
-    ctx.lineTo(310, 292 + sweep);
-    ctx.lineTo(310, 372 + sweep);
-    ctx.lineTo(x - 24, 116);
+    ctx.moveTo(x - 24, 92);
+    ctx.lineTo(170, 262 + sweep);
+    ctx.lineTo(170, 408 + sweep);
+    ctx.lineTo(x - 24, 120);
+    ctx.closePath();
+    ctx.fill();
+    const core = ctx.createLinearGradient(x, 104, 380, 350);
+    core.addColorStop(0, 'rgba(255,246,204,0.5)');
+    core.addColorStop(1, 'rgba(255,246,204,0.02)');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.moveTo(x - 22, 100);
+    ctx.lineTo(380, 318 + sweep);
+    ctx.lineTo(380, 368 + sweep);
+    ctx.lineTo(x - 22, 112);
     ctx.closePath();
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(x + 16, 104, 20, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,243,196,0.4)';
+    ctx.arc(x + 16, 104, 30, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,246,204,0.55)';
     ctx.fill();
   }
   ctx.fillStyle = PALETTE.woodDark;
@@ -223,7 +235,7 @@ function paintLighthouse(ctx, state, lit) {
 }
 
 function paintDockBoards(ctx, state) {
-  ctx.fillStyle = '#d2a468';
+  ctx.fillStyle = '#e0b475';
   ctx.fillRect(0, 452, 1280, 96);
   for (let row = 0; row < 4; row += 1) {
     ctx.fillStyle = row % 2 === 0 ? PALETTE.woodLight : PALETTE.wood;
@@ -499,14 +511,15 @@ export function paintDockAtDusk(ctx, state) {
   paintDuskSky(ctx, PALETTE.skyTop, PALETTE.skyMid, PALETTE.skyLow);
   paintSeaSparkles(ctx, state, 356);
   paintDistantFleet(ctx, state);
-  paintGulls(ctx, state);
+  paintGulls(ctx, state, 9);
   paintLighthouse(ctx, state, state.flags.lampLit);
   paintDockBoards(ctx, state);
+  paintDockLanterns(ctx, state, true);
   paintFerryBoat(ctx, state);
   paintTideBell(ctx, state);
   paintSupplyCrate(ctx, state);
   paintGatePumpSign(ctx, state);
-  paintBunting(ctx, 60, 120, 560, 90, state.time);
+  paintBunting(ctx, 60, 120, 560, 90, state.time, 1.45);
   ctx.fillStyle = '#6d4a26';
   ctx.fillRect(1040, 492, 190, 42);
   ctx.fillStyle = '#fff6df';
@@ -517,9 +530,9 @@ export function paintDockAtDusk(ctx, state) {
 
 export function paintLampRoom(ctx, state) {
   const wall = ctx.createLinearGradient(0, 0, 0, 548);
-  wall.addColorStop(0, '#fff0c4');
-  wall.addColorStop(0.6, '#ffe3a1');
-  wall.addColorStop(1, '#edb877');
+  wall.addColorStop(0, '#fff6d2');
+  wall.addColorStop(0.6, '#ffebae');
+  wall.addColorStop(1, '#f4c584');
   ctx.fillStyle = wall;
   ctx.fillRect(0, 0, 1280, 548);
   const windowGlow = ctx.createLinearGradient(90, 110, 430, 330);
@@ -527,10 +540,10 @@ export function paintLampRoom(ctx, state) {
   windowGlow.addColorStop(1, 'rgba(255,243,196,0)');
   ctx.fillStyle = windowGlow;
   ctx.fillRect(90, 110, 420, 240);
-  ctx.fillStyle = '#c08d52';
+  ctx.fillStyle = '#cf9a5c';
   ctx.fillRect(0, 470, 1280, 78);
   for (let x = 0; x < 1280; x += 110) {
-    ctx.fillStyle = x % 220 === 0 ? '#d9a566' : '#c08d52';
+    ctx.fillStyle = x % 220 === 0 ? '#e6b475' : '#cf9a5c';
     ctx.fillRect(x, 470, 108, 78);
   }
   ctx.fillStyle = PALETTE.sea;
@@ -542,7 +555,8 @@ export function paintLampRoom(ctx, state) {
   ctx.arc(152, 152, 24, 0, Math.PI * 2);
   ctx.fillStyle = PALETTE.sun;
   ctx.fill();
-  paintFleetShip(ctx, 272, 252, 0.52, PALETTE.coral);
+  paintFleetShip(ctx, 272, 252, 0.58, PALETTE.coral, state.flags.lampLit ? 1.4 : 0.5);
+  paintFleetShip(ctx, 168, 276, 0.4, PALETTE.teal, state.flags.lampLit ? 1.1 : 0.4);
   ctx.fillStyle = PALETTE.foam;
   ctx.globalAlpha = 0.8;
   ctx.fillRect(120, 268, 34, 3);
@@ -611,6 +625,20 @@ function paintFresnelLens(ctx, state) {
     ctx.lineTo(130, cy - 62);
     ctx.lineTo(130, cy + 2);
     ctx.closePath();
+    ctx.fill();
+    const windowBeam = ctx.createLinearGradient(cx, cy, 260, 246);
+    windowBeam.addColorStop(0, 'rgba(255,246,204,0.85)');
+    windowBeam.addColorStop(1, 'rgba(255,246,204,0.25)');
+    ctx.fillStyle = windowBeam;
+    ctx.beginPath();
+    ctx.moveTo(cx - 14, cy - 4);
+    ctx.lineTo(262, 228);
+    ctx.lineTo(262, 264);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(262, 246, 16, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,246,204,0.5)';
     ctx.fill();
     ctx.fillStyle = 'rgba(255,243,196,0.35)';
     ctx.beginPath();
@@ -908,7 +936,7 @@ function paintTideGate(ctx, state) {
   ctx.restore();
 }
 
-function paintFleetShip(ctx, x, y, scale, flagColor) {
+function paintFleetShip(ctx, x, y, scale, flagColor, lampBoost = 1) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
@@ -936,20 +964,23 @@ function paintFleetShip(ctx, x, y, scale, flagColor) {
   ctx.fillStyle = flagColor;
   ctx.beginPath();
   ctx.moveTo(0, -64);
-  ctx.lineTo(32, -55);
-  ctx.lineTo(0, -46);
+  ctx.lineTo(40, -54);
+  ctx.lineTo(0, -44);
   ctx.closePath();
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(-40, -6, 11, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,214,120,0.4)';
+  ctx.arc(-40, -6, 11 + 7 * lampBoost, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,224,138,0.45)';
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(-40, -6, 5.5, 0, Math.PI * 2);
+  ctx.arc(-40, -6, 5.5 + 2.2 * lampBoost, 0, Math.PI * 2);
   ctx.fillStyle = PALETTE.fleetLamp;
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(34, -4, 4.5, 0, Math.PI * 2);
+  ctx.arc(34, -4, 4.5 + 1.8 * lampBoost, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(2, -30, 3.4 + 1.4 * lampBoost, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.75)';
   ctx.lineWidth = 3;
@@ -964,52 +995,120 @@ function paintFleetShip(ctx, x, y, scale, flagColor) {
 
 export function paintFleetHomecoming(ctx, state) {
   const sky = ctx.createLinearGradient(0, 0, 0, 548);
-  sky.addColorStop(0, '#c9efe4');
-  sky.addColorStop(0.5, '#fff3c9');
-  sky.addColorStop(1, '#ffe3ae');
+  sky.addColorStop(0, '#eefcf4');
+  sky.addColorStop(0.5, '#fffde6');
+  sky.addColorStop(1, '#fff6c9');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 1280, 548);
   ctx.beginPath();
-  ctx.arc(640, 300, 152, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,243,196,0.55)';
+  ctx.arc(640, 300, 222, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,246,204,0.7)';
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(640, 300, 102, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff8d8';
+  ctx.arc(640, 300, 146, 0, Math.PI * 2);
+  ctx.fillStyle = '#fffbef';
   ctx.fill();
   paintSeaSparkles(ctx, state, 330);
   paintGlintColumn(ctx, state, 330, 640);
-  paintGulls(ctx, state);
+  paintGulls(ctx, state, 9);
   paintLighthouse(ctx, state, true);
-  paintFleetShip(ctx, 170, 398, 1.95, PALETTE.coral);
-  paintFleetShip(ctx, 330, 420, 1.55, PALETTE.teal);
-  paintFleetShip(ctx, 490, 386, 2.1, PALETTE.sun);
-  paintFleetShip(ctx, 660, 422, 1.6, '#ff8fb2');
-  paintFleetShip(ctx, 800, 396, 1.85, PALETTE.leaf);
-  paintFleetShip(ctx, 915, 424, 1.3, PALETTE.coral);
-  paintBunting(ctx, 170, 282, 490, 258, state.time);
-  paintBunting(ctx, 490, 258, 800, 278, state.time);
-  ctx.fillStyle = '#dcb276';
+  paintFleetBeamSweep(ctx, state);
+  const lamps = fleetLampSequence(state);
+  paintFleetShip(ctx, 170, 398, 1.95, PALETTE.coral, lamps[0]);
+  paintFleetShip(ctx, 330, 420, 1.55, PALETTE.teal, lamps[1]);
+  paintFleetShip(ctx, 490, 386, 2.1, PALETTE.sun, lamps[2]);
+  paintFleetShip(ctx, 660, 422, 1.6, '#ff8fb2', lamps[3]);
+  paintFleetShip(ctx, 800, 396, 1.85, PALETTE.leaf, lamps[4]);
+  paintFleetShip(ctx, 915, 424, 1.3, PALETTE.coral, lamps[5]);
+  paintBunting(ctx, 170, 282, 490, 258, state.time, 1.5);
+  paintBunting(ctx, 490, 258, 800, 278, state.time, 1.5);
+  ctx.fillStyle = '#f2d096';
   ctx.fillRect(0, 470, 1280, 78);
-  paintDockLanterns(ctx, state);
-  paintBunting(ctx, 60, 120, 620, 80, state.time);
-  paintBunting(ctx, 640, 80, 1220, 130, state.time);
+  paintDockLanterns(ctx, state, true);
+  paintCelebrationCrowd(ctx, state);
+  paintBunting(ctx, 60, 120, 620, 80, state.time, 1.45);
+  paintBunting(ctx, 640, 80, 1220, 130, state.time, 1.45);
 }
 
-function paintDockLanterns(ctx, state) {
-  const posts = [110, 250, 340, 660, 760, 900];
+function paintFleetBeamSweep(ctx, state) {
+  const sweep = Math.sin(state.time * 0.9) * 26;
+  const beam = ctx.createLinearGradient(966, 104, 240, 400);
+  beam.addColorStop(0, 'rgba(255,246,204,0.5)');
+  beam.addColorStop(1, 'rgba(255,246,204,0.04)');
+  ctx.save();
+  ctx.fillStyle = beam;
+  ctx.beginPath();
+  ctx.moveTo(966, 92);
+  ctx.lineTo(210, 330 + sweep);
+  ctx.lineTo(210, 452 + sweep);
+  ctx.lineTo(966, 122);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function paintDockLanterns(ctx, state, festival = false) {
+  const posts = festival ? [110, 250, 340, 660, 760, 900, 1020] : [110, 250, 340, 660, 760, 900];
+  const flicker = 0.9 + 0.1 * Math.sin(state.time * 5.3);
   for (const x of posts) {
     ctx.fillStyle = '#7a4a2b';
     ctx.fillRect(x - 3, 468, 7, 64);
     ctx.beginPath();
-    ctx.arc(x, 460, 22, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,214,120,0.42)';
+    ctx.arc(x, 458, 38 * flicker, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,230,160,0.55)';
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(x, 460, 11, 0, Math.PI * 2);
+    ctx.arc(x, 458, 16, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.celebrationGlow;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, 458, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#fffbef';
+    ctx.fill();
+  }
+}
+
+function paintCelebrationCrowd(ctx, state) {
+  const figures = [120, 200, 285, 700, 790, 880, 960, 1050, 1140];
+  ctx.save();
+  for (let i = 0; i < figures.length; i += 1) {
+    const x = figures[i];
+    const bounce = Math.abs(Math.sin(state.time * 3 + i * 1.7)) * 3;
+    const feet = 540 - bounce;
+    ctx.fillStyle = 'rgba(23,48,60,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(x, feet + 4, 16, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.crowdSilhouette;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, feet - 26);
+    ctx.lineTo(x - 13, feet - 40);
+    ctx.moveTo(x, feet - 26);
+    ctx.lineTo(x + 13, feet - 42);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.crowdSilhouette;
+    ctx.beginPath();
+    ctx.moveTo(x - 9, feet);
+    ctx.quadraticCurveTo(x - 11, feet - 30, x - 5, feet - 36);
+    ctx.lineTo(x + 5, feet - 36);
+    ctx.quadraticCurveTo(x + 11, feet - 30, x + 9, feet);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, feet - 42, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x + 15, feet - 46, 8, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,224,138,0.55)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x + 15, feet - 46, 3.5, 0, Math.PI * 2);
     ctx.fillStyle = PALETTE.fleetLamp;
     ctx.fill();
   }
+  ctx.restore();
 }
 
 export function paintDarkDawn(ctx, state) {
@@ -1046,8 +1145,9 @@ export function paintDarkDawn(ctx, state) {
   ctx.beginPath();
   ctx.arc(486, 437, 156, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#d3ae76';
+  ctx.fillStyle = '#e2c08a';
   ctx.fillRect(0, 470, 1280, 78);
+  paintDockLanterns(ctx, state, true);
   ctx.fillStyle = 'rgba(255,255,255,0.45)';
   ctx.fillRect(0, 470, 1280, 5);
 }

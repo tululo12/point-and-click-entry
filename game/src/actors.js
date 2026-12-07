@@ -60,7 +60,7 @@ export function drawNara(ctx, state) {
   ctx.ellipse(x, feet + 6, 52, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.translate(x, feet - bob);
-  const heroScale = state.ending ? 1.28 : 1.14;
+  const heroScale = state.ending ? 1.34 : 1.14;
   ctx.scale(hero.face * heroScale, heroScale);
   ctx.strokeStyle = '#31424d';
   ctx.lineWidth = 13;
@@ -109,12 +109,12 @@ export function drawNara(ctx, state) {
 
 function drawHandLantern(ctx, x, y, time) {
   ctx.save();
-  const halo = ctx.createRadialGradient(x, y - 3, 4, x, y - 3, 44);
-  halo.addColorStop(0, 'rgba(255,214,106,0.45)');
-  halo.addColorStop(1, 'rgba(255,214,106,0)');
+  const halo = ctx.createRadialGradient(x, y - 3, 4, x, y - 3, 56);
+  halo.addColorStop(0, 'rgba(255,224,138,0.55)');
+  halo.addColorStop(1, 'rgba(255,224,138,0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(x, y - 3, 44, 0, Math.PI * 2);
+  ctx.arc(x, y - 3, 56, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 3;
@@ -140,7 +140,7 @@ function drawHandLantern(ctx, x, y, time) {
 
 function drawCompassGlint(ctx, x, y, time) {
   const pulse = 0.75 + 0.25 * Math.sin(time * 4.2);
-  const r = 13 * pulse;
+  const r = 16 * pulse;
   ctx.save();
   ctx.fillStyle = PALETTE.glintGold;
   ctx.beginPath();
