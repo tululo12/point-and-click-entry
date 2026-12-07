@@ -308,8 +308,8 @@ function drawEndingBanner() {
   if (!state.ending) return;
   const won = state.ending === 'win';
   ctx.save();
-  ctx.fillStyle = won ? 'rgba(23,48,60,0.9)' : 'rgba(40,48,54,0.92)';
-  roundRectPath(ctx, 70, 80, 700, 172, 20);
+  ctx.fillStyle = won ? 'rgba(23,48,60,0.88)' : 'rgba(40,48,54,0.9)';
+  roundRectPath(ctx, 110, 78, 620, 150, 20);
   ctx.fill();
   ctx.strokeStyle = won ? PALETTE.sun : '#9db3b8';
   ctx.lineWidth = 5;
@@ -320,18 +320,18 @@ function drawEndingBanner() {
   const bannerTitle = won ? 'THE FLEET IS HOME' : 'THE LIGHT STAYS DARK';
   let bannerSize = 57;
   ctx.font = '700 ' + bannerSize + 'px Georgia, "Times New Roman", serif';
-  while (ctx.measureText(bannerTitle).width > 652 && bannerSize > 40) {
+  while (ctx.measureText(bannerTitle).width > 572 && bannerSize > 40) {
     bannerSize -= 2;
     ctx.font = '700 ' + bannerSize + 'px Georgia, "Times New Roman", serif';
   }
-  ctx.fillText(bannerTitle, 420, 138);
+  ctx.fillText(bannerTitle, 420, 126);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '600 27px Georgia, serif';
+  ctx.font = '600 26px Georgia, serif';
   ctx.fillText(won
     ? 'Bearings lit 3/3 · Puzzles solved ' + state.puzzlesSolved + ' · Clicks ' + state.clicks
-    : 'The fleet anchors far away. Click to try again.', 420, 192);
+    : 'The fleet anchors far away. Click to try again.', 420, 172);
   ctx.font = '600 22px Verdana, sans-serif';
-  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, 228);
+  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, 204);
   ctx.restore();
 }
 

@@ -36,6 +36,7 @@ export function stageCoverShot(state) {
   state.flags.tokenTaken = true;
   giveItem(state, 'hook');
   giveItem(state, 'token');
+  giveItem(state, 'matches');
   state.hero.x = 470;
   state.hero.y = 522;
   state.hero.tx = 560;
@@ -100,6 +101,7 @@ export function stageMiroShot(state) {
   state.flags.compassFound = true;
   state.flags.metMiro = true;
   giveItem(state, 'hook');
+  giveItem(state, 'matches');
   giveItem(state, 'compass');
   const thanks = returnCompassToMiro(state);
   recordHintInJournal(state, 'Miro', 'Trim the wick first, or she\'ll flare.');

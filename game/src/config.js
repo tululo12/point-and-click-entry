@@ -7,12 +7,12 @@ export const DIALOGUE_TOP = 548;
 export const INVENTORY_TOP = 656;
 
 export const PALETTE = {
-  skyTop: '#57a8bf',
-  skyMid: '#a8dcd6',
-  skyLow: '#ffd9a0',
+  skyTop: '#6db8cb',
+  skyMid: '#bce8df',
+  skyLow: '#ffe3ac',
   sun: '#ffe9a8',
-  sea: '#45a8ba',
-  seaDeep: '#2f8aa3',
+  sea: '#54b5c6',
+  seaDeep: '#3a97ad',
   foam: '#e8fbff',
   wood: '#a06a3c',
   woodDark: '#5f3c20',

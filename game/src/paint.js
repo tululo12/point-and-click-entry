@@ -21,16 +21,16 @@ function paintDuskSky(ctx, top, mid, low) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 1280, 548);
   ctx.beginPath();
-  ctx.arc(250, 330, 62, 0, Math.PI * 2);
+  ctx.arc(250, 330, 74, 0, Math.PI * 2);
   ctx.fillStyle = PALETTE.sun;
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(250, 330, 92, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,233,168,0.25)';
+  ctx.arc(250, 330, 108, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,233,168,0.3)';
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(250, 330, 140, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,243,196,0.16)';
+  ctx.arc(250, 330, 162, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,243,196,0.2)';
   ctx.fill();
 }
 
@@ -40,7 +40,7 @@ function paintSeaSparkles(ctx, state, top) {
   sea.addColorStop(1, PALETTE.seaDeep);
   ctx.fillStyle = sea;
   ctx.fillRect(0, top, 1280, 470 - top);
-  for (const dot of sparkleField(state.seed, 130, 1280, top + 8, 462)) {
+  for (const dot of sparkleField(state.seed, 170, 1280, top + 8, 462)) {
     const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(state.time * 1.7 + dot.phase));
     ctx.globalAlpha = twinkle;
     ctx.fillStyle = PALETTE.foam;
@@ -52,13 +52,13 @@ function paintSeaSparkles(ctx, state, top) {
 
 function paintSunGlintPath(ctx, state, top) {
   ctx.save();
-  for (let i = 0; i < 24; i += 1) {
-    const y = top + 8 + i * 4.6;
+  for (let i = 0; i < 28; i += 1) {
+    const y = top + 8 + i * 4.2;
     if (y > 464) break;
-    const spread = 14 + i * 3.2;
+    const spread = 16 + i * 3.6;
     const x = 250 + Math.sin(i * 2.7 + state.time * 2.1) * spread * 0.55;
-    const w = 26 + i * 2.4;
-    ctx.globalAlpha = 0.34 + 0.3 * Math.abs(Math.sin(state.time * 2.4 + i * 1.3));
+    const w = 32 + i * 2.8;
+    ctx.globalAlpha = 0.42 + 0.3 * Math.abs(Math.sin(state.time * 2.4 + i * 1.3));
     ctx.fillStyle = PALETTE.glintGold;
     ctx.fillRect(x - w / 2, y, w, 3.2);
   }
@@ -520,6 +520,13 @@ function paintFresnelLens(ctx, state) {
     ctx.lineTo(130, cy + 2);
     ctx.closePath();
     ctx.fill();
+    ctx.fillStyle = 'rgba(255,243,196,0.35)';
+    ctx.beginPath();
+    ctx.moveTo(cx + 18, cy + 6);
+    ctx.lineTo(1010, cy - 40);
+    ctx.lineTo(1010, cy + 60);
+    ctx.closePath();
+    ctx.fill();
   }
   ctx.fillStyle = PALETTE.ink;
   ctx.font = '700 20px Verdana, sans-serif';
@@ -837,18 +844,18 @@ function paintFleetShip(ctx, x, y, scale, flagColor) {
 
 export function paintFleetHomecoming(ctx, state) {
   const sky = ctx.createLinearGradient(0, 0, 0, 548);
-  sky.addColorStop(0, '#9fd8d4');
-  sky.addColorStop(0.5, '#ffe3ae');
-  sky.addColorStop(1, '#ffc98f');
+  sky.addColorStop(0, '#b7e6dd');
+  sky.addColorStop(0.5, '#ffecbb');
+  sky.addColorStop(1, '#ffd9a0');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 1280, 548);
   ctx.beginPath();
-  ctx.arc(640, 300, 96, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,243,196,0.45)';
+  ctx.arc(640, 300, 128, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,243,196,0.5)';
   ctx.fill();
   ctx.beginPath();
-  ctx.arc(640, 300, 70, 0, Math.PI * 2);
-  ctx.fillStyle = '#fff3c4';
+  ctx.arc(640, 300, 88, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff6cf';
   ctx.fill();
   paintSeaSparkles(ctx, state, 330);
   paintGulls(ctx, state);
@@ -861,10 +868,27 @@ export function paintFleetHomecoming(ctx, state) {
   paintFleetShip(ctx, 915, 420, 1.0, PALETTE.coral);
   paintBunting(ctx, 170, 300, 490, 282, state.time);
   paintBunting(ctx, 490, 282, 800, 298, state.time);
-  ctx.fillStyle = '#bd8a52';
+  ctx.fillStyle = '#c9965e';
   ctx.fillRect(0, 470, 1280, 78);
+  paintDockLanterns(ctx, state);
   paintBunting(ctx, 60, 120, 620, 80, state.time);
   paintBunting(ctx, 640, 80, 1220, 130, state.time);
+}
+
+function paintDockLanterns(ctx, state) {
+  const posts = [120, 330, 700, 900];
+  for (const x of posts) {
+    ctx.fillStyle = '#7a4a2b';
+    ctx.fillRect(x - 3, 470, 6, 62);
+    ctx.beginPath();
+    ctx.arc(x, 462, 17, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,214,120,0.35)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(x, 462, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffd678';
+    ctx.fill();
+  }
 }
 
 export function paintDarkDawn(ctx, state) {
