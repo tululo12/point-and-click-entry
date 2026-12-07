@@ -38,8 +38,20 @@ export function stageCoverShot(state) {
   state.flags.miroGrateful = true;
   state.flags.bellKnown = true;
   state.flags.tokenTaken = true;
+  state.flags.pumpPrimed = true;
+  state.flags.oilFilled = true;
+  state.flags.shearsTaken = true;
+  state.flags.clothTaken = true;
+  state.flags.wickTrimmed = true;
+  state.flags.lensClean = true;
+  state.flags.reservoirFull = true;
+  state.flags.lampLit = true;
+  state.flags.chartRead = true;
+  state.flags.bearingsDone = [40, 95];
+  state.flags.lensBearing = 95;
+  state.puzzlesSolved = 8;
   giveItem(state, 'hook');
-  giveItem(state, 'token');
+  giveItem(state, 'oilcan');
   giveItem(state, 'matches');
   state.hero.x = 470;
   state.hero.y = 505;
@@ -49,7 +61,7 @@ export function stageCoverShot(state) {
   state.hero.face = 1;
   state.hero.step = 2.2;
   hoverSpot(state, 'bell', 600, 330);
-  sayLine(state, 'Miro', 'No light, no fleet, Nara — and the tide won\'t wait.');
+  sayLine(state, 'Miro', 'She\'s lit, Nara — two bearings home. One more sweep!');
   freezeForShot(state, 12.5);
 }
 
@@ -121,7 +133,7 @@ export function stageMiroShot(state) {
   state.hero.walking = false;
   state.hero.face = -1;
   hoverSpot(state, 'wren', 335, 305);
-  sayLine(state, 'Wren', 'Miro trusts you with his compass home. Still dark up there — the gate wheel and the pump are yours.', [
+  sayLine(state, 'Wren', 'Miro trusts you with his compass home. I\'ve primed the pump — token first, then she sings.', [
     { label: 'About the gate?', action: 'wrengate' },
     { label: 'About the pump?', action: 'wrenpump' },
     { label: 'Just passing.', action: 'wrenpass' },
@@ -175,6 +187,9 @@ export function stageDarkEndingShot(state) {
   state.clicks = 31;
   giveItem(state, 'hook');
   giveItem(state, 'oilcan');
+  recordHintInJournal(state, 'Miro', 'Trim the wick first, or she\'ll flare.');
+  recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
+  state.journalMini = true;
   const narration = chooseWaitForTide(state);
   state.hero.x = 448;
   state.hero.y = 508;

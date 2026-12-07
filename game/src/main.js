@@ -444,32 +444,42 @@ function drawEndingBanner() {
     ctx.stroke();
     ctx.fillStyle = PALETTE.bannerInk;
   } else {
-    ctx.fillStyle = 'rgba(40,48,54,0.9)';
-    roundRectPath(ctx, 100, 72, 640, 142, 20);
+    const stormFace = ctx.createLinearGradient(90, 76, 90, 214);
+    stormFace.addColorStop(0, '#f7fbfa');
+    stormFace.addColorStop(0.55, PALETTE.stormBannerFace);
+    stormFace.addColorStop(1, '#dfe9e6');
+    ctx.fillStyle = stormFace;
+    roundRectPath(ctx, 90, 76, 550, 138, 20);
     ctx.fill();
-    ctx.strokeStyle = '#9db3b8';
+    ctx.strokeStyle = '#7d8f96';
     ctx.lineWidth = 5;
     ctx.stroke();
-    ctx.fillStyle = '#e8e8e8';
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, 98, 84, 534, 122, 16);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.stormBannerInk;
   }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const bannerTitle = won ? 'THE FLEET IS HOME' : 'THE LIGHT STAYS DARK';
+  const bannerMaxWidth = won ? 572 : 492;
+  const bannerCenterX = won ? 420 : 365;
   let bannerSize = 57;
   ctx.font = '700 ' + bannerSize + 'px Georgia, "Times New Roman", serif';
-  while (ctx.measureText(bannerTitle).width > 572 && bannerSize > 40) {
+  while (ctx.measureText(bannerTitle).width > bannerMaxWidth && bannerSize > 40) {
     bannerSize -= 2;
     ctx.font = '700 ' + bannerSize + 'px Georgia, "Times New Roman", serif';
   }
-  ctx.fillText(bannerTitle, won ? 420 : 420, won ? 122 : 118);
-  ctx.fillStyle = won ? PALETTE.bannerInk : '#ffffff';
+  ctx.fillText(bannerTitle, bannerCenterX, won ? 122 : 120);
+  ctx.fillStyle = won ? PALETTE.bannerInk : PALETTE.stormBannerInk;
   ctx.font = '700 28px Georgia, serif';
   ctx.fillText(won
     ? 'Bearings lit 3/3 · Puzzles solved ' + state.puzzlesSolved + ' · Clicks ' + state.clicks
-    : 'The fleet anchors far away. Click to try again.', 420, won ? 162 : 160);
-  ctx.fillStyle = won ? '#5a6b74' : '#ffffff';
+    : 'The fleet anchors far away.', bannerCenterX, won ? 162 : 160);
+  ctx.fillStyle = won ? '#5a6b74' : '#5a6b74';
   ctx.font = '600 22px Verdana, sans-serif';
-  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, won ? 192 : 192);
+  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', bannerCenterX, 192);
   ctx.restore();
 }
 

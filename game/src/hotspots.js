@@ -68,11 +68,16 @@ export function hoverVerbFor(state, spot) {
   if (state.selected) {
     return 'Use ' + ITEM_NAMES[state.selected].toLowerCase() + ' on ' + spot.name;
   }
-  if (spot.id === 'gatepump') return 'Tide gate + oil pump →';
+  if (spot.id === 'gatepump') {
+    return state.flags.pumpPrimed && !state.flags.oilFilled && !state.flags.lampLit
+      ? 'Oil pump — primed ✓'
+      : 'Tide gate + oil pump →';
+  }
   if (spot.id === 'bell') return state.flags.tokenTaken ? 'Ring the tide bell — signal lit' : 'Ring the tide bell';
   if (spot.id === 'lampchart' || spot.id === 'chart') return 'Read bearings 40° 95° 150°';
   if (spot.id === 'miro') return state.flags.compassReturned ? 'Talk to Miro — he remembers' : 'Talk to Miro';
   if (spot.id === 'wren') {
+    if (state.flags.pumpPrimed && !state.flags.oilFilled && !state.flags.lampLit) return 'Talk to Wren — pump primed ✓';
     if (state.flags.compassReturned && !state.flags.oilFilled && !state.flags.lampLit) return 'Talk to Wren — pump hint';
     if (state.flags.tokenTaken && !state.flags.oilFilled) return 'Talk to Wren — pump wants token';
     return 'Talk to Wren, ferry keeper';
@@ -126,11 +131,14 @@ export function drawHoverChip(ctx, state) {
   ctx.restore();
   const recoveredChip = lampRecoveryStatus(state) === 'relit'
     && (state.hover.id === 'lens' || state.hover.id === 'lamp');
-  ctx.strokeStyle = recoveredChip ? PALETTE.recoveryGreen : PALETTE.teal;
-  ctx.lineWidth = recoveredChip ? 5 : 4;
+  const primedChip = state.flags.pumpPrimed && !state.flags.oilFilled && !state.flags.lampLit
+    && (state.hover.id === 'gatepump' || state.hover.id === 'wren');
+  const greenChip = recoveredChip || primedChip;
+  ctx.strokeStyle = greenChip ? PALETTE.recoveryGreen : PALETTE.teal;
+  ctx.lineWidth = greenChip ? 5 : 4;
   roundRectPath(ctx, x, y, w, 50, 12);
   ctx.stroke();
-  if (recoveredChip) {
+  if (greenChip) {
     ctx.beginPath();
     ctx.arc(x + w - 4, y + 4, 11, 0, Math.PI * 2);
     ctx.fillStyle = PALETTE.recoveryGreen;

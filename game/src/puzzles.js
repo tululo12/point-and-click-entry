@@ -39,6 +39,7 @@ export function createGameState(seed) {
       metWren: false,
       wrenGateHint: false,
       wrenPumpHint: false,
+      pumpPrimed: false,
       bellPattern: [],
       bellKnown: false,
       tokenTaken: false,
@@ -81,6 +82,10 @@ export function fleetLampSequence(state) {
   });
 }
 
+export function pumpPrimedReady(state) {
+  return state.flags.pumpPrimed && !state.flags.oilFilled && !state.flags.lampLit;
+}
+
 export function lampRecoveryStatus(state) {
   if (state.flags.lensSooty) return 'sooty';
   if (state.flags.flareRecovered && state.flags.lampLit) return 'relit';
@@ -109,6 +114,7 @@ export function returnCompassToMiro(state) {
   state.flags.compassReturned = true;
   state.flags.miroGrateful = true;
   state.flags.bellKnown = true;
+  state.flags.pumpPrimed = true;
   removeItem(state, 'compass');
   giveItem(state, 'oilcan');
   state.puzzlesSolved += 1;

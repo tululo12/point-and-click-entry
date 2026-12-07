@@ -109,13 +109,13 @@ export function drawNara(ctx, state) {
 
 function drawHandLantern(ctx, x, y, time) {
   ctx.save();
-  const halo = ctx.createRadialGradient(x, y - 3, 4, x, y - 3, 74);
-  halo.addColorStop(0, 'rgba(255,232,158,0.68)');
-  halo.addColorStop(0.55, 'rgba(255,224,138,0.30)');
-  halo.addColorStop(1, 'rgba(255,224,138,0)');
+  const halo = ctx.createRadialGradient(x, y - 3, 4, x, y - 3, 92);
+  halo.addColorStop(0, 'rgba(255,236,175,0.74)');
+  halo.addColorStop(0.55, 'rgba(255,228,150,0.36)');
+  halo.addColorStop(1, 'rgba(255,228,150,0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(x, y - 3, 74, 0, Math.PI * 2);
+  ctx.arc(x, y - 3, 92, 0, Math.PI * 2);
   ctx.fill();
   ctx.beginPath();
   ctx.arc(x, y - 3, 30, 0, Math.PI * 2);
@@ -213,10 +213,11 @@ export function drawWren(ctx, x, feet, state, scale = 0.92) {
   ctx.moveTo(42, -104);
   ctx.lineTo(42, -186);
   ctx.stroke();
-  ctx.fillStyle = PALETTE.coral;
+  const pointingToPump = state.flags.pumpPrimed && !state.flags.oilFilled && !state.flags.lampLit;
+  ctx.fillStyle = pointingToPump ? PALETTE.festivalGold : PALETTE.coral;
   ctx.beginPath();
   ctx.moveTo(42, -182);
-  ctx.lineTo(100, -169 + wave * 0.3);
+  ctx.lineTo(104, -169 + wave * 0.3);
   ctx.lineTo(42, -152);
   ctx.closePath();
   ctx.fill();
@@ -227,18 +228,34 @@ export function drawWren(ctx, x, feet, state, scale = 0.92) {
   ctx.lineTo(42, -168);
   ctx.closePath();
   ctx.fill();
+  if (pointingToPump) {
+    ctx.strokeStyle = '#b03a2e';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(62, -178);
+    ctx.lineTo(84, -167 + wave * 0.2);
+    ctx.lineTo(62, -156);
+    ctx.stroke();
+    ctx.strokeStyle = PALETTE.wrenCoat;
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(18, -122);
+    ctx.lineTo(44, -128 + wave * 0.3);
+    ctx.stroke();
+  }
   ctx.strokeStyle = PALETTE.wrenCoat;
   ctx.lineWidth = 10;
   ctx.beginPath();
   ctx.moveTo(-20, -120);
   ctx.lineTo(-42, -92);
   ctx.stroke();
-  const wrenGlow = ctx.createRadialGradient(-50, -86, 3, -50, -86, 34);
-  wrenGlow.addColorStop(0, 'rgba(255,232,158,0.65)');
-  wrenGlow.addColorStop(1, 'rgba(255,232,158,0)');
+  const wrenGlow = ctx.createRadialGradient(-50, -86, 3, -50, -86, 50);
+  wrenGlow.addColorStop(0, 'rgba(255,236,175,0.75)');
+  wrenGlow.addColorStop(1, 'rgba(255,236,175,0)');
   ctx.fillStyle = wrenGlow;
   ctx.beginPath();
-  ctx.arc(-50, -86, 34, 0, Math.PI * 2);
+  ctx.arc(-50, -86, 50, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#ffe9a8';
   ctx.fillRect(-59, -98, 18, 22);
@@ -288,6 +305,10 @@ export function drawMiro(ctx, x, feet, state, holdingCompass, scale = 1) {
   ctx.strokeStyle = '#1d3557';
   ctx.lineWidth = 3;
   ctx.stroke();
+  ctx.fillStyle = PALETTE.festivalGold;
+  ctx.fillRect(-24, -138, 48, 10);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.fillRect(-24, -138, 48, 3);
   ctx.strokeStyle = PALETTE.miroCoat;
   ctx.lineWidth = 11;
   ctx.beginPath();
