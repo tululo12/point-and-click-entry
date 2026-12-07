@@ -3,7 +3,7 @@
 
 import { ITEM_NAMES, PALETTE, TYPE, VERB_ROW_HEIGHT, VERB_ROW_TOP, roundRectPath } from './config.js';
 import { FLEET_BEARINGS, hotspotsForScene } from './scenes.js';
-import { VERB_ORDER } from './puzzles.js';
+import { VERB_ORDER, lampRecoveryStatus } from './puzzles.js';
 
 const VERB_WIDTHS = { 'Look at': 262, 'Pick up': 262, Use: 170, 'Talk to': 262, Open: 206 };
 
@@ -58,8 +58,13 @@ export function hoverVerbFor(state, spot) {
   if (!spot) return '';
   if (spot.id === 'lens' && state.flags.lampLit) {
     const next = FLEET_BEARINGS[state.flags.bearingsDone.length];
-    return next === undefined ? 'Aim lens — fleet lit' : 'Aim lens — next ' + next + '°';
+    if (next === undefined) return 'Aim lens — fleet lit';
+    return lampRecoveryStatus(state) === 'relit'
+      ? 'Relit ✓ aim next ' + next + '°'
+      : 'Aim lens — next ' + next + '°';
   }
+  if (spot.id === 'lamp' && lampRecoveryStatus(state) === 'relit') return 'Storm lamp — relit ✓';
+  if (spot.id === 'lamp' && state.flags.lensSooty) return 'Storm lamp — sooty, clean lens';
   if (state.selected) {
     return 'Use ' + ITEM_NAMES[state.selected].toLowerCase() + ' on ' + spot.name;
   }
@@ -67,7 +72,11 @@ export function hoverVerbFor(state, spot) {
   if (spot.id === 'bell') return state.flags.tokenTaken ? 'Ring the tide bell — signal lit' : 'Ring the tide bell';
   if (spot.id === 'lampchart' || spot.id === 'chart') return 'Read bearings 40° 95° 150°';
   if (spot.id === 'miro') return state.flags.compassReturned ? 'Talk to Miro — he remembers' : 'Talk to Miro';
-  if (spot.id === 'wren') return 'Talk to Wren, ferry keeper';
+  if (spot.id === 'wren') {
+    if (state.flags.compassReturned && !state.flags.oilFilled && !state.flags.lampLit) return 'Talk to Wren — pump hint';
+    if (state.flags.tokenTaken && !state.flags.oilFilled) return 'Talk to Wren — pump wants token';
+    return 'Talk to Wren, ferry keeper';
+  }
   if (spot.id === 'reservoir') return 'Use oil can on reservoir';
   return spot.verb + ' ' + spot.name;
 }
@@ -115,10 +124,23 @@ export function drawHoverChip(ctx, state) {
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.restore();
-  ctx.strokeStyle = PALETTE.teal;
-  ctx.lineWidth = 4;
+  const recoveredChip = lampRecoveryStatus(state) === 'relit'
+    && (state.hover.id === 'lens' || state.hover.id === 'lamp');
+  ctx.strokeStyle = recoveredChip ? PALETTE.recoveryGreen : PALETTE.teal;
+  ctx.lineWidth = recoveredChip ? 5 : 4;
   roundRectPath(ctx, x, y, w, 50, 12);
   ctx.stroke();
+  if (recoveredChip) {
+    ctx.beginPath();
+    ctx.arc(x + w - 4, y + 4, 11, 0, Math.PI * 2);
+    ctx.fillStyle = PALETTE.recoveryGreen;
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 15px Verdana, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('✓', x + w - 4, y + 5);
+  }
   ctx.fillStyle = PALETTE.ink;
   ctx.font = TYPE.chip;
   ctx.textAlign = 'center';

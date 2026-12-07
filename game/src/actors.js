@@ -60,7 +60,7 @@ export function drawNara(ctx, state) {
   ctx.ellipse(x, feet + 6, 52, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.translate(x, feet - bob);
-  const heroScale = state.ending ? 1.34 : 1.14;
+  const heroScale = state.ending ? 1.44 : 1.14;
   ctx.scale(hero.face * heroScale, heroScale);
   ctx.strokeStyle = '#31424d';
   ctx.lineWidth = 13;
@@ -109,12 +109,17 @@ export function drawNara(ctx, state) {
 
 function drawHandLantern(ctx, x, y, time) {
   ctx.save();
-  const halo = ctx.createRadialGradient(x, y - 3, 4, x, y - 3, 56);
-  halo.addColorStop(0, 'rgba(255,224,138,0.55)');
+  const halo = ctx.createRadialGradient(x, y - 3, 4, x, y - 3, 74);
+  halo.addColorStop(0, 'rgba(255,232,158,0.68)');
+  halo.addColorStop(0.55, 'rgba(255,224,138,0.30)');
   halo.addColorStop(1, 'rgba(255,224,138,0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(x, y - 3, 56, 0, Math.PI * 2);
+  ctx.arc(x, y - 3, 74, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y - 3, 30, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,243,196,0.35)';
   ctx.fill();
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 3;
@@ -139,8 +144,8 @@ function drawHandLantern(ctx, x, y, time) {
 }
 
 function drawCompassGlint(ctx, x, y, time) {
-  const pulse = 0.75 + 0.25 * Math.sin(time * 4.2);
-  const r = 16 * pulse;
+  const pulse = 0.78 + 0.22 * Math.sin(time * 4.2);
+  const r = 20 * pulse;
   ctx.save();
   ctx.fillStyle = PALETTE.glintGold;
   ctx.beginPath();
@@ -181,8 +186,8 @@ export function drawWren(ctx, x, feet, state, scale = 0.92) {
   ctx.lineTo(11, -4);
   ctx.stroke();
   const coat = ctx.createLinearGradient(0, -138, 0, -44);
-  coat.addColorStop(0, PALETTE.wrenCoat);
-  coat.addColorStop(1, '#177e89');
+  coat.addColorStop(0, '#2fc2cf');
+  coat.addColorStop(1, '#1f9aa8');
   ctx.fillStyle = coat;
   ctx.beginPath();
   ctx.moveTo(-28, -48);
@@ -206,15 +211,40 @@ export function drawWren(ctx, x, feet, state, scale = 0.92) {
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.moveTo(42, -104);
-  ctx.lineTo(42, -176);
+  ctx.lineTo(42, -186);
   ctx.stroke();
   ctx.fillStyle = PALETTE.coral;
   ctx.beginPath();
-  ctx.moveTo(42, -176);
-  ctx.lineTo(82, -166 + wave * 0.3);
-  ctx.lineTo(42, -154);
+  ctx.moveTo(42, -182);
+  ctx.lineTo(100, -169 + wave * 0.3);
+  ctx.lineTo(42, -152);
   ctx.closePath();
   ctx.fill();
+  ctx.fillStyle = '#fff6df';
+  ctx.beginPath();
+  ctx.moveTo(42, -182);
+  ctx.lineTo(66, -176 + wave * 0.2);
+  ctx.lineTo(42, -168);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = PALETTE.wrenCoat;
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-20, -120);
+  ctx.lineTo(-42, -92);
+  ctx.stroke();
+  const wrenGlow = ctx.createRadialGradient(-50, -86, 3, -50, -86, 34);
+  wrenGlow.addColorStop(0, 'rgba(255,232,158,0.65)');
+  wrenGlow.addColorStop(1, 'rgba(255,232,158,0)');
+  ctx.fillStyle = wrenGlow;
+  ctx.beginPath();
+  ctx.arc(-50, -86, 34, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffe9a8';
+  ctx.fillRect(-59, -98, 18, 22);
+  ctx.strokeStyle = PALETTE.ink;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(-59, -98, 18, 22);
   ctx.beginPath();
   ctx.arc(3, -152, 19, 0, Math.PI * 2);
   ctx.fillStyle = '#e8b98a';
@@ -279,20 +309,24 @@ export function drawMiro(ctx, x, feet, state, holdingCompass, scale = 1) {
   ctx.fill();
   if (holdingCompass) {
     ctx.beginPath();
-    ctx.arc(50, -96, 23, 0, Math.PI * 2);
+    ctx.arc(50, -96, 27, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,224,138,0.40)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(50, -96, 26, 0, Math.PI * 2);
     ctx.fillStyle = PALETTE.brass;
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(50, -96, 14, 0, Math.PI * 2);
+    ctx.arc(50, -96, 16, 0, Math.PI * 2);
     ctx.fillStyle = PALETTE.paper;
     ctx.fill();
     ctx.strokeStyle = PALETTE.lighthouseRed;
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(50, -96);
-    ctx.lineTo(59, -105);
+    ctx.lineTo(61, -107);
     ctx.stroke();
-    drawCompassGlint(ctx, 68, -114, state.time);
+    drawCompassGlint(ctx, 72, -118, state.time);
   }
   ctx.restore();
 }

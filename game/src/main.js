@@ -90,7 +90,7 @@ function talkToWren() {
     return;
   }
   if (f.tokenTaken && !f.oilFilled) {
-    sayLine(state, 'Wren', 'Token in hand? The pump waits past my gate sign — handle sings when it turns.', [
+    sayLine(state, 'Wren', 'Miro\'s signal did its work — token in hand? The pump waits past my gate sign.', [
       { label: 'About the gate?', action: 'wrengate' },
       { label: 'About the pump?', action: 'wrenpump' },
       { label: 'Just passing.', action: 'wrenpass' },
@@ -127,6 +127,7 @@ function runDialogueChoice(action) {
     recordHintInJournal(state, 'Wren', 'The gate wheel waits for slack tide — or a keeper with oil.');
     sayLine(state, 'Wren', 'Open her and wait, and the fleet anchors far away. A lit lamp is the kinder road.');
   } else if (action === 'wrenpump') {
+    state.flags.wrenPumpHint = true;
     recordHintInJournal(state, 'Wren', 'Token first, then the pump handle sings.');
     sayLine(state, 'Wren', 'Ring Miro\'s thirsty signal for the token. Two short, one long — then my pump gives oil.');
   } else if (action === 'wrenpass') {
@@ -421,13 +422,36 @@ function drawEndingBanner() {
   if (!state.ending) return;
   const won = state.ending === 'win';
   ctx.save();
-  ctx.fillStyle = won ? 'rgba(23,48,60,0.88)' : 'rgba(40,48,54,0.9)';
-  roundRectPath(ctx, 100, 72, 640, 142, 20);
-  ctx.fill();
-  ctx.strokeStyle = won ? PALETTE.sun : '#9db3b8';
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  ctx.fillStyle = won ? '#ffe9a8' : '#e8e8e8';
+  if (won) {
+    ctx.shadowColor = 'rgba(217,164,65,0.55)';
+    ctx.shadowBlur = 22;
+    ctx.shadowOffsetY = 5;
+    const bannerFace = ctx.createLinearGradient(110, 76, 110, 214);
+    bannerFace.addColorStop(0, '#fffdf0');
+    bannerFace.addColorStop(0.55, PALETTE.bannerFace);
+    bannerFace.addColorStop(1, '#ffedb8');
+    ctx.fillStyle = bannerFace;
+    roundRectPath(ctx, 110, 76, 620, 138, 20);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = PALETTE.bannerGold;
+    ctx.lineWidth = 6;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 2;
+    roundRectPath(ctx, 118, 84, 604, 122, 16);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.bannerInk;
+  } else {
+    ctx.fillStyle = 'rgba(40,48,54,0.9)';
+    roundRectPath(ctx, 100, 72, 640, 142, 20);
+    ctx.fill();
+    ctx.strokeStyle = '#9db3b8';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    ctx.fillStyle = '#e8e8e8';
+  }
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const bannerTitle = won ? 'THE FLEET IS HOME' : 'THE LIGHT STAYS DARK';
@@ -437,22 +461,23 @@ function drawEndingBanner() {
     bannerSize -= 2;
     ctx.font = '700 ' + bannerSize + 'px Georgia, "Times New Roman", serif';
   }
-  ctx.fillText(bannerTitle, 420, 118);
-  ctx.fillStyle = '#ffffff';
+  ctx.fillText(bannerTitle, won ? 420 : 420, won ? 122 : 118);
+  ctx.fillStyle = won ? PALETTE.bannerInk : '#ffffff';
   ctx.font = '700 28px Georgia, serif';
   ctx.fillText(won
     ? 'Bearings lit 3/3 · Puzzles solved ' + state.puzzlesSolved + ' · Clicks ' + state.clicks
-    : 'The fleet anchors far away. Click to try again.', 420, 160);
+    : 'The fleet anchors far away. Click to try again.', 420, won ? 162 : 160);
+  ctx.fillStyle = won ? '#5a6b74' : '#ffffff';
   ctx.font = '600 22px Verdana, sans-serif';
-  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, 192);
+  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, won ? 192 : 192);
   ctx.restore();
 }
 
 function renderGame() {
   paintScene(ctx, state);
   if (state.scene === 'dock' || state.ending) {
-    drawMiro(ctx, state.ending ? 580 : 195, state.ending ? 508 : 452, state, npcRemembersReturnedCompass(state), state.ending ? 1.26 : 1);
-    drawWren(ctx, state.ending ? 712 : 382, state.ending ? 508 : 468, state, state.ending ? 1.05 : 0.92);
+    drawMiro(ctx, state.ending ? 580 : 195, state.ending ? 508 : 452, state, npcRemembersReturnedCompass(state), state.ending ? 1.32 : 1);
+    drawWren(ctx, state.ending ? 720 : 382, state.ending ? 508 : 468, state, state.ending ? 1.24 : 0.98);
   }
   drawWalkDestination(ctx, state);
   drawNara(ctx, state);

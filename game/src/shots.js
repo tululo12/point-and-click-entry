@@ -29,6 +29,7 @@ export function stageCoverShot(state) {
   state.scene = 'dock';
   state.verb = 'Use';
   state.flags.metWren = true;
+  state.flags.wrenPumpHint = true;
   state.flags.hookTaken = true;
   state.flags.matchesTaken = true;
   state.flags.compassFound = true;
@@ -71,6 +72,8 @@ export function stageLampRoomShot(state) {
   state.flags.lensClean = true;
   state.flags.reservoirFull = true;
   state.flags.lampLit = true;
+  state.flags.flareCount = 1;
+  state.flags.flareRecovered = true;
   state.flags.chartRead = true;
   state.flags.bearingsDone = [40];
   state.flags.lensBearing = 40;
@@ -89,7 +92,7 @@ export function stageLampRoomShot(state) {
   recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
   recordHintInJournal(state, 'Tide chart', 'Fleet bearings in order: 40, 95, 150.');
   state.journalOpen = true;
-  sayLine(state, 'Nara', 'Bearing 40 is lit. The chart order: 95 next, then 150.', [
+  sayLine(state, 'Nara', 'Flare-out recovered — bearing 40 is lit. The chart order: 95 next, then 150.', [
     { label: 'Aim 40°', action: 'aim40' },
     { label: 'Aim 95°', action: 'aim95' },
     { label: 'Aim 150°', action: 'aim150' },
@@ -110,18 +113,18 @@ export function stageMiroShot(state) {
   giveItem(state, 'hook');
   giveItem(state, 'matches');
   giveItem(state, 'compass');
-  const thanks = returnCompassToMiro(state);
+  returnCompassToMiro(state);
   recordHintInJournal(state, 'Miro', 'Trim the wick first, or she\'ll flare.');
   recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
-  state.hero.x = 300;
+  state.hero.x = 452;
   state.hero.y = 500;
   state.hero.walking = false;
   state.hero.face = -1;
-  hoverSpot(state, 'miro', 250, 300);
-  sayLine(state, 'Miro', thanks, [
-    { label: 'Thank you, Miro.', action: 'thanks' },
-    { label: 'How do I fill it?', action: 'fillhelp' },
-    { label: 'No time to chat.', action: 'brusque' },
+  hoverSpot(state, 'wren', 335, 305);
+  sayLine(state, 'Wren', 'Miro trusts you with his compass home. Still dark up there — the gate wheel and the pump are yours.', [
+    { label: 'About the gate?', action: 'wrengate' },
+    { label: 'About the pump?', action: 'wrenpump' },
+    { label: 'Just passing.', action: 'wrenpass' },
   ]);
   toggleJournal(state);
   freezeForShot(state, 7.75);
@@ -131,8 +134,13 @@ export function stageEndingShot(state) {
   state.scene = 'endingWin';
   state.verb = 'Use';
   state.flags.metWren = true;
+  state.flags.wrenPumpHint = true;
+  state.flags.compassReturned = true;
+  state.flags.miroGrateful = true;
   state.ending = 'win';
   state.flags.lampLit = true;
+  state.flags.flareCount = 1;
+  state.flags.flareRecovered = true;
   state.flags.bearingsDone = [40, 95, 150];
   state.puzzlesSolved = 9;
   state.clicks = 42;

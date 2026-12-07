@@ -38,6 +38,7 @@ export function createGameState(seed) {
       metMiro: false,
       metWren: false,
       wrenGateHint: false,
+      wrenPumpHint: false,
       bellPattern: [],
       bellKnown: false,
       tokenTaken: false,
@@ -51,6 +52,7 @@ export function createGameState(seed) {
       reservoirFull: false,
       lampLit: false,
       flareCount: 0,
+      flareRecovered: false,
       chartRead: false,
       bearingsDone: [],
       lensBearing: 0,
@@ -73,10 +75,17 @@ export function cycleVerb(state) {
 
 export function fleetLampSequence(state) {
   const lit = state.flags.bearingsDone.length;
-  return [0.35, 0.5, 0.65, 0.8, 0.95, 1.1].map((base, index) => {
+  return [0.45, 0.6, 0.75, 0.9, 1.05, 1.2].map((base, index) => {
     const answered = index < lit * 2;
-    return answered ? base + 0.55 : base;
+    return answered ? base + 0.75 : base;
   });
+}
+
+export function lampRecoveryStatus(state) {
+  if (state.flags.lensSooty) return 'sooty';
+  if (state.flags.flareRecovered && state.flags.lampLit) return 'relit';
+  if (state.flags.flareCount > 0 && !state.flags.lampLit) return 'recovering';
+  return 'steady';
 }
 
 export function giveItem(state, item) {
@@ -198,9 +207,17 @@ export function lightLampWithMatches(state) {
         : 'FLARE-OUT! Soot blooms over the lens. Clean it and trim the wick.',
     };
   }
+  const recovered = state.flags.flareCount > 0;
   state.flags.lampLit = true;
+  state.flags.flareRecovered = recovered;
   state.puzzlesSolved += 1;
-  return { ok: true, text: 'The wick catches. The lamp room fills with gold.' };
+  return {
+    ok: true,
+    recovered,
+    text: recovered
+      ? 'Relit! The cleaned lens throws gold again — flare-out recovered.'
+      : 'The wick catches. The lamp room fills with gold.',
+  };
 }
 
 export function aimLensToBearing(state, bearing) {
