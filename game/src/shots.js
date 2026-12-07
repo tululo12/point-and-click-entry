@@ -114,6 +114,7 @@ export function stageMiroShot(state) {
   sayLine(state, 'Miro', thanks, [
     { label: 'Thank you, Miro.', action: 'thanks' },
     { label: 'How do I fill it?', action: 'fillhelp' },
+    { label: 'No time to chat.', action: 'brusque' },
   ]);
   freezeForShot(state, 7.75);
 }
@@ -127,8 +128,9 @@ export function stageEndingShot(state) {
   state.clicks = 42;
   giveItem(state, 'hook');
   giveItem(state, 'oilcan');
-  state.hero.x = 430;
-  state.hero.y = 530;
+  giveItem(state, 'matches');
+  state.hero.x = 448;
+  state.hero.y = 532;
   state.hero.walking = false;
   state.hero.face = 1;
   state.dialogue = null;
@@ -154,8 +156,8 @@ export function stageDarkEndingShot(state) {
   giveItem(state, 'hook');
   giveItem(state, 'oilcan');
   const narration = chooseWaitForTide(state);
-  state.hero.x = 430;
-  state.hero.y = 530;
+  state.hero.x = 448;
+  state.hero.y = 532;
   state.hero.walking = false;
   state.hero.face = 1;
   state.dialogue = null;

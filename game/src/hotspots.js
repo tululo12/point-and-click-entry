@@ -22,9 +22,10 @@ export function hoverVerbFor(state, spot) {
   if (state.selected) {
     return 'Use ' + ITEM_NAMES[state.selected].toLowerCase() + ' on ' + spot.name;
   }
-  if (spot.id === 'bell') return 'Ring the tide bell';
+  if (spot.id === 'gatepump') return 'Tide gate + oil pump →';
+  if (spot.id === 'bell') return state.flags.tokenTaken ? 'Ring the tide bell — signal lit' : 'Ring the tide bell';
   if (spot.id === 'lampchart' || spot.id === 'chart') return 'Read bearings 40° 95° 150°';
-  if (spot.id === 'miro') return 'Talk to Miro';
+  if (spot.id === 'miro') return state.flags.compassReturned ? 'Talk to Miro — he remembers' : 'Talk to Miro';
   if (spot.id === 'reservoir') return 'Use oil can on reservoir';
   return spot.verb + ' ' + spot.name;
 }

@@ -56,6 +56,7 @@ function talkToMiro() {
     sayLine(state, 'Miro', thanks, [
       { label: 'Thank you, Miro.', action: 'thanks' },
       { label: 'How do I fill it?', action: 'fillhelp' },
+      { label: 'No time to chat.', action: 'brusque' },
     ]);
     return;
   }
@@ -65,6 +66,7 @@ function talkToMiro() {
       : 'You fished my compass out of the tide-gap. I won\'t forget it. The pump wants two short, one long.', [
       { label: 'Thank you, Miro.', action: 'thanks' },
       { label: 'How do I fill it?', action: 'fillhelp' },
+      { label: 'No time to chat.', action: 'brusque' },
     ]);
     return;
   }
@@ -88,6 +90,8 @@ function runDialogueChoice(action) {
     sayLine(state, 'Miro', chooseRudeDialogue(state));
   } else if (action === 'thanks') {
     sayLine(state, 'Miro', 'Light her bright, keeper. The fleet is listening for you.');
+  } else if (action === 'brusque') {
+    sayLine(state, 'Miro', 'Sharp tongue, keeper — but you brought my compass home. Go on, light her.');
   } else if (action === 'fillhelp') {
     recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
     sayLine(state, 'Miro', 'Ring the tide bell: two short, one long. The token opens the pump.');
@@ -134,6 +138,10 @@ function useDockHotspot(id) {
     narrate(f.bellKnown || npcRemembersReturnedCompass(state) ? result.text : 'A long ring rolls over the harbor. Someone must know the signal.');
   } else if (id === 'miro') {
     talkToMiro();
+  } else if (id === 'gatepump') {
+    narrate(f.tokenTaken && !f.oilFilled
+      ? 'Tide gate and oil pump, past the storehouse path. Your tide token opens the pump.'
+      : 'The sign points past the storehouse: the tide gate wheel and the oil pump wait there.');
   } else if (id === 'gangway') {
     if (f.rudeToMiro && !f.compassReturned) narrate('Miro keeps the gangway raised. The storehouse path is open.');
     else {
@@ -309,7 +317,7 @@ function drawEndingBanner() {
   const won = state.ending === 'win';
   ctx.save();
   ctx.fillStyle = won ? 'rgba(23,48,60,0.88)' : 'rgba(40,48,54,0.9)';
-  roundRectPath(ctx, 110, 78, 620, 150, 20);
+  roundRectPath(ctx, 100, 72, 640, 142, 20);
   ctx.fill();
   ctx.strokeStyle = won ? PALETTE.sun : '#9db3b8';
   ctx.lineWidth = 5;
@@ -324,21 +332,21 @@ function drawEndingBanner() {
     bannerSize -= 2;
     ctx.font = '700 ' + bannerSize + 'px Georgia, "Times New Roman", serif';
   }
-  ctx.fillText(bannerTitle, 420, 126);
+  ctx.fillText(bannerTitle, 420, 118);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '600 26px Georgia, serif';
+  ctx.font = '700 28px Georgia, serif';
   ctx.fillText(won
     ? 'Bearings lit 3/3 · Puzzles solved ' + state.puzzlesSolved + ' · Clicks ' + state.clicks
-    : 'The fleet anchors far away. Click to try again.', 420, 172);
+    : 'The fleet anchors far away. Click to try again.', 420, 160);
   ctx.font = '600 22px Verdana, sans-serif';
-  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, 204);
+  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, 192);
   ctx.restore();
 }
 
 function renderGame() {
   paintScene(ctx, state);
   if (state.scene === 'dock' || state.ending) {
-    drawMiro(ctx, state.ending ? 560 : 195, state.ending ? 530 : 452, state, npcRemembersReturnedCompass(state));
+    drawMiro(ctx, state.ending ? 580 : 195, state.ending ? 532 : 452, state, npcRemembersReturnedCompass(state), state.ending ? 1.2 : 1);
   }
   drawWalkDestination(ctx, state);
   drawNara(ctx, state);

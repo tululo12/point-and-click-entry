@@ -22,6 +22,7 @@ export const DOCK_HOTSPOTS = [
   hotspot('bellrope', 'long bell rope', 'Pull', 646, 300, 44, 150, 620, 520),
   hotspot('miro', 'Miro', 'Talk to', 120, 270, 150, 185, 300, 500),
   hotspot('gangway', 'ferry gangway', 'Cross', 250, 430, 180, 60, 330, 505),
+  hotspot('gatepump', 'tide gate sign', 'Read', 845, 325, 160, 195, 900, 528),
   hotspot('storepath', 'storehouse path', 'Take', 1040, 486, 190, 56, 1080, 520),
   hotspot('lighthousedoor', 'lighthouse door', 'Enter', 1008, 356, 96, 106, 1000, 520),
 ];

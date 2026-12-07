@@ -60,7 +60,8 @@ export function drawNara(ctx, state) {
   ctx.ellipse(x, feet + 6, 52, 12, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.translate(x, feet - bob);
-  ctx.scale(hero.face * 1.14, 1.14);
+  const heroScale = state.ending ? 1.28 : 1.14;
+  ctx.scale(hero.face * heroScale, heroScale);
   ctx.strokeStyle = '#31424d';
   ctx.lineWidth = 13;
   ctx.lineCap = 'round';
@@ -160,14 +161,15 @@ function drawCompassGlint(ctx, x, y, time) {
   ctx.restore();
 }
 
-export function drawMiro(ctx, x, feet, state, holdingCompass) {
+export function drawMiro(ctx, x, feet, state, holdingCompass, scale = 1) {
   const sway = Math.sin(state.time * 1.6) * 2;
   ctx.save();
   ctx.fillStyle = 'rgba(23,48,60,0.25)';
   ctx.beginPath();
-  ctx.ellipse(x, feet + 6, 42, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, feet + 6, 42 * scale, 10 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.translate(x, feet + sway * 0.2);
+  ctx.scale(scale, scale);
   ctx.strokeStyle = '#22303c';
   ctx.lineWidth = 13;
   ctx.lineCap = 'round';
@@ -209,11 +211,11 @@ export function drawMiro(ctx, x, feet, state, holdingCompass) {
   ctx.fill();
   if (holdingCompass) {
     ctx.beginPath();
-    ctx.arc(50, -96, 20, 0, Math.PI * 2);
+    ctx.arc(50, -96, 23, 0, Math.PI * 2);
     ctx.fillStyle = PALETTE.brass;
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(50, -96, 12, 0, Math.PI * 2);
+    ctx.arc(50, -96, 14, 0, Math.PI * 2);
     ctx.fillStyle = PALETTE.paper;
     ctx.fill();
     ctx.strokeStyle = PALETTE.lighthouseRed;
