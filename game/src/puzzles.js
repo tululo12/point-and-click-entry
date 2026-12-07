@@ -13,8 +13,10 @@ export function createGameState(seed) {
     paused: false,
     clicks: 0,
     puzzlesSolved: 0,
-    hero: { x: 470, y: 515, tx: 470, ty: 515, walking: false, face: 1, step: 0 },
+    hero: { x: 470, y: 505, tx: 470, ty: 505, walking: false, face: 1, step: 0 },
     pending: null,
+    pendingVerb: 'Use',
+    verb: 'Use',
     inventory: [],
     selected: null,
     hover: null,
@@ -34,6 +36,8 @@ export function createGameState(seed) {
       miroGrateful: false,
       rudeToMiro: false,
       metMiro: false,
+      metWren: false,
+      wrenGateHint: false,
       bellPattern: [],
       bellKnown: false,
       tokenTaken: false,
@@ -52,6 +56,19 @@ export function createGameState(seed) {
       lensBearing: 0,
     },
   };
+}
+
+export const VERB_ORDER = ['Look at', 'Pick up', 'Use', 'Talk to', 'Open'];
+
+export function setVerb(state, verb) {
+  if (VERB_ORDER.includes(verb)) state.verb = verb;
+  return state.verb;
+}
+
+export function cycleVerb(state) {
+  const index = VERB_ORDER.indexOf(state.verb);
+  state.verb = VERB_ORDER[(index + 1) % VERB_ORDER.length];
+  return state.verb;
 }
 
 export function fleetLampSequence(state) {

@@ -16,34 +16,35 @@ function hotspot(id, name, verb, x, y, w, h, walkX, walkY) {
 }
 
 export const DOCK_HOTSPOTS = [
-  hotspot('crate', 'supply crate', 'Open', 695, 408, 150, 108, 770, 520),
-  hotspot('boards', 'cracked boards', 'Search', 330, 492, 190, 58, 420, 535),
-  hotspot('bell', 'tide bell', 'Ring', 548, 152, 126, 248, 560, 520),
-  hotspot('bellrope', 'long bell rope', 'Pull', 646, 300, 44, 150, 620, 520),
+  hotspot('crate', 'supply crate', 'Open', 695, 408, 150, 100, 770, 505),
+  hotspot('boards', 'cracked boards', 'Search', 330, 486, 190, 26, 420, 505),
+  hotspot('bell', 'tide bell', 'Ring', 548, 152, 126, 248, 560, 505),
+  hotspot('bellrope', 'long bell rope', 'Pull', 646, 300, 44, 150, 620, 505),
   hotspot('miro', 'Miro', 'Talk to', 120, 270, 150, 185, 300, 500),
-  hotspot('gangway', 'ferry gangway', 'Cross', 250, 430, 180, 60, 330, 505),
-  hotspot('gatepump', 'tide gate sign', 'Read', 845, 325, 160, 195, 900, 528),
-  hotspot('storepath', 'storehouse path', 'Take', 1040, 486, 190, 56, 1080, 520),
-  hotspot('lighthousedoor', 'lighthouse door', 'Enter', 1008, 356, 96, 106, 1000, 520),
+  hotspot('gangway', 'ferry gangway', 'Cross', 250, 430, 180, 60, 330, 500),
+  hotspot('wren', 'Wren', 'Talk to', 338, 298, 88, 170, 452, 500),
+  hotspot('gatepump', 'tide gate sign', 'Read', 845, 325, 160, 180, 900, 505),
+  hotspot('storepath', 'storehouse path', 'Take', 1040, 478, 190, 34, 1080, 505),
+  hotspot('lighthousedoor', 'lighthouse door', 'Enter', 1008, 356, 96, 106, 1000, 505),
 ];
 
 export const LAMPROOM_HOTSPOTS = [
-  hotspot('drawer', 'lamp drawer', 'Open', 120, 380, 230, 130, 260, 520),
+  hotspot('drawer', 'lamp drawer', 'Open', 120, 380, 230, 130, 260, 505),
   hotspot('window', 'sea window', 'Look at', 90, 110, 250, 210, 230, 500),
-  hotspot('wick', 'wick mechanism', 'Trim', 560, 330, 180, 150, 600, 520),
-  hotspot('reservoir', 'oil reservoir', 'Fill', 780, 350, 170, 140, 820, 520),
+  hotspot('wick', 'wick mechanism', 'Trim', 560, 330, 180, 150, 600, 505),
+  hotspot('reservoir', 'oil reservoir', 'Fill', 780, 350, 170, 140, 820, 505),
   hotspot('lens', 'Fresnel lens', 'Use', 550, 85, 272, 260, 680, 500),
-  hotspot('lampchart', 'tide chart', 'Read', 358, 238, 188, 224, 450, 520),
-  hotspot('lamp', 'storm lamp', 'Light', 980, 300, 150, 170, 1010, 520),
-  hotspot('stairs', 'dock stairs', 'Descend', 1080, 450, 150, 90, 1100, 530),
+  hotspot('lampchart', 'tide chart', 'Read', 358, 238, 188, 224, 450, 505),
+  hotspot('lamp', 'storm lamp', 'Light', 980, 300, 150, 170, 1010, 505),
+  hotspot('stairs', 'dock stairs', 'Descend', 1080, 450, 150, 60, 1100, 505),
 ];
 
 export const FERRY_HOTSPOTS = [
   hotspot('chart', 'tide chart', 'Read', 470, 120, 340, 230, 620, 500),
-  hotspot('pump', 'storehouse pump', 'Pump', 150, 320, 180, 190, 270, 520),
-  hotspot('gate', 'tide gate wheel', 'Turn', 920, 280, 220, 220, 980, 520),
-  hotspot('barrels', 'festival barrels', 'Look at', 360, 420, 180, 100, 450, 530),
-  hotspot('backdock', 'gangway to dock', 'Return', 40, 470, 220, 70, 180, 530),
+  hotspot('pump', 'storehouse pump', 'Pump', 150, 320, 180, 180, 270, 505),
+  hotspot('gate', 'tide gate wheel', 'Turn', 920, 280, 220, 220, 980, 505),
+  hotspot('barrels', 'festival barrels', 'Look at', 360, 420, 180, 88, 450, 505),
+  hotspot('backdock', 'gangway to dock', 'Return', 40, 470, 220, 40, 180, 505),
 ];
 
 export function hotspotsForScene(scene) {

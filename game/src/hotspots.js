@@ -1,8 +1,49 @@
 // hotspots.js — what answers back when the cursor passes over the world.
 // One job: find the touched place, name its verb, and draw the promise.
 
-import { ITEM_NAMES, PALETTE, TYPE, roundRectPath } from './config.js';
+import { ITEM_NAMES, PALETTE, TYPE, VERB_ROW_HEIGHT, VERB_ROW_TOP, roundRectPath } from './config.js';
 import { FLEET_BEARINGS, hotspotsForScene } from './scenes.js';
+import { VERB_ORDER } from './puzzles.js';
+
+const VERB_WIDTHS = { 'Look at': 262, 'Pick up': 262, Use: 170, 'Talk to': 262, Open: 206 };
+
+export function verbButtonRects() {
+  const rects = [];
+  let x = 24;
+  for (const verb of VERB_ORDER) {
+    const w = VERB_WIDTHS[verb];
+    rects.push({ verb, x, y: VERB_ROW_TOP, w, h: VERB_ROW_HEIGHT });
+    x += w + 14;
+  }
+  return rects;
+}
+
+export function sentenceLineFor(state) {
+  if (state.ending === 'win') return 'The fleet is home — click to play again.';
+  if (state.ending === 'dark') return 'The light stays dark — click to try again.';
+  if (state.hover) return hoverVerbFor(state, state.hover);
+  if (state.selected) return 'Use ' + ITEM_NAMES[state.selected].toLowerCase() + ' on …';
+  return state.verb + ' …';
+}
+
+export function drawVerbBar(ctx, state) {
+  ctx.save();
+  for (const rect of verbButtonRects()) {
+    const active = state.verb === rect.verb;
+    roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 10);
+    ctx.fillStyle = active ? PALETTE.verbFaceActive : PALETTE.verbFace;
+    ctx.fill();
+    ctx.lineWidth = active ? 4 : 2;
+    ctx.strokeStyle = active ? PALETTE.brass : PALETTE.woodDark;
+    ctx.stroke();
+    ctx.fillStyle = active ? PALETTE.verbInkActive : PALETTE.verbInk;
+    ctx.font = TYPE.verb;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(rect.verb, rect.x + rect.w / 2, rect.y + rect.h / 2 + 1);
+  }
+  ctx.restore();
+}
 
 export function hotspotAtPoint(state, x, y) {
   const spots = hotspotsForScene(state.scene);
@@ -26,13 +67,17 @@ export function hoverVerbFor(state, spot) {
   if (spot.id === 'bell') return state.flags.tokenTaken ? 'Ring the tide bell — signal lit' : 'Ring the tide bell';
   if (spot.id === 'lampchart' || spot.id === 'chart') return 'Read bearings 40° 95° 150°';
   if (spot.id === 'miro') return state.flags.compassReturned ? 'Talk to Miro — he remembers' : 'Talk to Miro';
+  if (spot.id === 'wren') return 'Talk to Wren, ferry keeper';
   if (spot.id === 'reservoir') return 'Use oil can on reservoir';
   return spot.verb + ' ' + spot.name;
 }
 
 export function cursorKindFor(state, spot) {
   if (!spot) return 'walk';
-  if (spot.id === 'miro') return 'talk';
+  if (state.verb === 'Look at') return 'look';
+  if (state.verb === 'Talk to') return 'talk';
+  if (state.verb === 'Pick up') return 'pickup';
+  if (spot.id === 'miro' || spot.id === 'wren') return 'talk';
   if (spot.verb === 'Look at' || spot.verb === 'Read') return 'look';
   return 'use';
 }
@@ -109,6 +154,27 @@ export function drawVerbCursor(ctx, state) {
     ctx.lineTo(2, 30);
     ctx.lineTo(16, 20);
     ctx.fill();
+    ctx.stroke();
+  } else if (kind === 'pickup') {
+    ctx.beginPath();
+    ctx.moveTo(2, 26);
+    ctx.lineTo(2, 8);
+    ctx.quadraticCurveTo(2, 0, 9, 1);
+    ctx.lineTo(11, 10);
+    ctx.lineTo(20, 6);
+    ctx.quadraticCurveTo(27, 6, 25, 15);
+    ctx.lineTo(21, 26);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = PALETTE.teal;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(14, -2);
+    ctx.lineTo(14, -14);
+    ctx.moveTo(7, -8);
+    ctx.lineTo(14, -15);
+    ctx.lineTo(21, -8);
     ctx.stroke();
   } else if (kind === 'use') {
     ctx.beginPath();

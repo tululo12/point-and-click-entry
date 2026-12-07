@@ -6,7 +6,7 @@ import { PALETTE, clamp } from './config.js';
 
 export function walkHeroTo(state, x, y) {
   state.hero.tx = clamp(x, 60, 1220);
-  state.hero.ty = clamp(y, 430, 540);
+  state.hero.ty = clamp(y, 430, 505);
   state.hero.walking = true;
   state.hero.face = state.hero.tx >= state.hero.x ? 1 : -1;
 }
@@ -158,6 +158,74 @@ function drawCompassGlint(ctx, x, y, time) {
   ctx.arc(x, y, 3.2, 0, Math.PI * 2);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
+  ctx.restore();
+}
+
+export function drawWren(ctx, x, feet, state, scale = 0.92) {
+  const sway = Math.sin(state.time * 1.9 + 1.2) * 1.6;
+  const wave = Math.sin(state.time * 2.6) * 6;
+  ctx.save();
+  ctx.fillStyle = 'rgba(23,48,60,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(x, feet + 5, 38 * scale, 9 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.translate(x, feet + sway * 0.2);
+  ctx.scale(scale, scale);
+  ctx.strokeStyle = '#27404d';
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-6, -50);
+  ctx.lineTo(-8, -4);
+  ctx.moveTo(8, -50);
+  ctx.lineTo(11, -4);
+  ctx.stroke();
+  const coat = ctx.createLinearGradient(0, -138, 0, -44);
+  coat.addColorStop(0, PALETTE.wrenCoat);
+  coat.addColorStop(1, '#177e89');
+  ctx.fillStyle = coat;
+  ctx.beginPath();
+  ctx.moveTo(-28, -48);
+  ctx.quadraticCurveTo(-32, -112, -15, -134);
+  ctx.lineTo(19, -134);
+  ctx.quadraticCurveTo(32, -108, 28, -48);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#0f5b63';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = PALETTE.sun;
+  ctx.fillRect(-28, -66, 56, 8);
+  ctx.strokeStyle = PALETTE.wrenCoat;
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(18, -122);
+  ctx.lineTo(40, -140 + wave * 0.4);
+  ctx.stroke();
+  ctx.strokeStyle = PALETTE.woodDark;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(42, -104);
+  ctx.lineTo(42, -176);
+  ctx.stroke();
+  ctx.fillStyle = PALETTE.coral;
+  ctx.beginPath();
+  ctx.moveTo(42, -176);
+  ctx.lineTo(82, -166 + wave * 0.3);
+  ctx.lineTo(42, -154);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(3, -152, 19, 0, Math.PI * 2);
+  ctx.fillStyle = '#e8b98a';
+  ctx.fill();
+  ctx.fillStyle = PALETTE.wrenCap;
+  ctx.beginPath();
+  ctx.arc(3, -160, 19, Math.PI, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(-18, -164, 42, 7);
+  ctx.fillStyle = '#5a3a22';
+  ctx.fillRect(-16, -150, 7, 26);
   ctx.restore();
 }
 

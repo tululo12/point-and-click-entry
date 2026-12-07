@@ -15,48 +15,55 @@ export function dialogueChoiceRects(state) {
   if (!state.dialogue || state.dialogue.choices.length === 0) return [];
   const rects = [];
   let x = 24;
-  const y = DIALOGUE_TOP + 78;
+  const y = 632;
   for (const choice of state.dialogue.choices) {
-    const w = Math.max(190, choice.label.length * 13 + 36);
-    rects.push({ x, y, w, h: 30, choice });
-    x += w + 14;
+    const w = Math.max(180, choice.label.length * 12 + 34);
+    rects.push({ x, y, w, h: 22, choice });
+    x += w + 12;
     if (x > 1120) break;
   }
   return rects;
 }
 
-export function drawDialogueBox(ctx, state) {
-  const y = DIALOGUE_TOP - 20;
+export function drawDialogueBox(ctx, state, sentence = '') {
+  const y = 512;
   ctx.fillStyle = 'rgba(23,48,60,0.94)';
-  ctx.fillRect(0, y, 1280, 128);
+  ctx.fillRect(0, y, 1280, 144);
   ctx.fillStyle = PALETTE.brass;
   ctx.fillRect(0, y, 1280, 4);
+  if (sentence) {
+    ctx.fillStyle = PALETTE.sun;
+    ctx.font = '700 21px Verdana, Geneva, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillText('› ' + sentence, 1256, y + 50);
+  }
   if (!state.dialogue) {
     ctx.fillStyle = '#cfe8ec';
-    ctx.font = TYPE.small;
+    ctx.font = '600 22px Verdana, Geneva, sans-serif';
     ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(state.message || 'Click a place to walk. Click a glowing thing to use it.', 24, y + 64);
+    ctx.textBaseline = 'top';
+    wrapDialogueText(ctx, state.message || 'Click a place to walk. Click a glowing thing to use it.', 24, y + 78, 1210);
     return;
   }
-  drawSpeakerPortrait(ctx, state.dialogue.speaker, 24, y + 12);
+  drawSpeakerPortrait(ctx, state.dialogue.speaker, 24, y + 52);
   ctx.fillStyle = PALETTE.sun;
-  ctx.font = TYPE.speaker;
+  ctx.font = '700 21px Georgia, "Times New Roman", serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText(state.dialogue.speaker + ':', 104, y + 8);
+  ctx.fillText(state.dialogue.speaker + ':', 92, y + 50);
   ctx.fillStyle = '#ffffff';
-  ctx.font = TYPE.dialogue;
-  wrapDialogueText(ctx, state.dialogue.text, 104, y + 34, 1130);
+  ctx.font = '600 26px Georgia, "Times New Roman", serif';
+  wrapDialogueText(ctx, state.dialogue.text, 92, y + 74, 1160);
   for (const rect of dialogueChoiceRects(state)) {
-    roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 9);
+    roundRectPath(ctx, rect.x, rect.y, rect.w, rect.h, 8);
     ctx.fillStyle = PALETTE.paper;
     ctx.fill();
     ctx.strokeStyle = PALETTE.brass;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = '700 19px Verdana, Geneva, sans-serif';
+    ctx.font = '700 17px Verdana, Geneva, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(rect.choice.label, rect.x + rect.w / 2, rect.y + rect.h / 2 + 1);
@@ -70,7 +77,7 @@ function wrapDialogueText(ctx, text, x, y, maxWidth) {
   for (const word of words) {
     const trial = line === '' ? word : line + ' ' + word;
     if (ctx.measureText(trial).width > maxWidth && line !== '') {
-      ctx.fillText(line, x, y + row * 30);
+      ctx.fillText(line, x, y + row * 23);
       line = word;
       row += 1;
       if (row > 1) return;
@@ -78,14 +85,14 @@ function wrapDialogueText(ctx, text, x, y, maxWidth) {
       line = trial;
     }
   }
-  if (line !== '') ctx.fillText(line, x, y + row * 30);
+  if (line !== '') ctx.fillText(line, x, y + row * 23);
 }
 
 function drawSpeakerPortrait(ctx, speaker, x, y) {
   ctx.save();
   ctx.beginPath();
   ctx.arc(x + 32, y + 32, 30, 0, Math.PI * 2);
-  ctx.fillStyle = speaker === 'Miro' ? PALETTE.miroCoat : PALETTE.naraCoat;
+  ctx.fillStyle = speaker === 'Miro' ? PALETTE.miroCoat : speaker === 'Wren' ? PALETTE.wrenCoat : PALETTE.naraCoat;
   ctx.fill();
   ctx.lineWidth = 3;
   ctx.strokeStyle = PALETTE.paper;
@@ -94,7 +101,7 @@ function drawSpeakerPortrait(ctx, speaker, x, y) {
   ctx.arc(x + 32, y + 28, 13, 0, Math.PI * 2);
   ctx.fillStyle = '#f2c79b';
   ctx.fill();
-  ctx.fillStyle = speaker === 'Miro' ? '#e8e8e8' : '#5a3a22';
+  ctx.fillStyle = speaker === 'Miro' ? '#e8e8e8' : speaker === 'Wren' ? PALETTE.wrenCap : '#5a3a22';
   ctx.beginPath();
   ctx.arc(x + 32, y + 20, 13, Math.PI, Math.PI * 2);
   ctx.fill();

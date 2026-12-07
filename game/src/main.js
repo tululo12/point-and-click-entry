@@ -2,15 +2,16 @@
 // One job: wire canvas, mouse, keyboard and scenes together so a click
 // walks Nara there and the story answers the moment she arrives.
 
-import { PALETTE, STAGE, TYPE, roundRectPath } from './config.js';
+import { PALETTE, STAGE, TYPE, VERB_BAR_TOP, roundRectPath } from './config.js';
 import { seedFromLocation } from './random.js';
-import { objectiveForState } from './scenes.js';
+import { hotspotById, objectiveForState } from './scenes.js';
 import {
   aimLensToBearing,
   chooseRudeDialogue,
   chooseWaitForTide,
   cleanLensWithCloth,
   createGameState,
+  cycleVerb,
   fillOilCanAtPump,
   fillReservoirFromCan,
   giveItem,
@@ -21,11 +22,12 @@ import {
   returnCompassToMiro,
   ringBellLong,
   ringBellShort,
+  setVerb,
   trimWickWithShears,
 } from './puzzles.js';
 import { paintScene } from './paint.js';
-import { drawMiro, drawNara, drawWalkDestination, updateHeroWalk, walkHeroTo } from './actors.js';
-import { drawHoverChip, drawHotspotHighlights, drawVerbCursor, hotspotAtPoint } from './hotspots.js';
+import { drawMiro, drawNara, drawWalkDestination, drawWren, updateHeroWalk, walkHeroTo } from './actors.js';
+import { drawHoverChip, drawHotspotHighlights, drawVerbBar, drawVerbCursor, hotspotAtPoint, sentenceLineFor, verbButtonRects } from './hotspots.js';
 import { drawInventoryStrip, inventorySlotRects, selectInventoryItem } from './inventory.js';
 import { closeDialogue, dialogueChoiceRects, drawDialogueBox, sayLine } from './dialogue.js';
 import { closeJournal, drawJournalMiniPanel, drawJournalPanel, journalButtonRect, recordHintInJournal, toggleJournal } from './journal.js';
@@ -81,6 +83,31 @@ function talkToMiro() {
   ]);
 }
 
+function talkToWren() {
+  const f = state.flags;
+  if (f.lampLit) {
+    sayLine(state, 'Wren', 'There she burns! I\'ll flag the fleet in myself, keeper.');
+    return;
+  }
+  if (f.tokenTaken && !f.oilFilled) {
+    sayLine(state, 'Wren', 'Token in hand? The pump waits past my gate sign — handle sings when it turns.', [
+      { label: 'About the gate?', action: 'wrengate' },
+      { label: 'About the pump?', action: 'wrenpump' },
+      { label: 'Just passing.', action: 'wrenpass' },
+    ]);
+    return;
+  }
+  const opening = f.metWren
+    ? 'Still dark up there, keeper. The gate wheel and the pump are yours to command.'
+    : 'Wren, ferry keeper. Mind the tide-gate wheel — she bites the careless, and the pump wants a token.';
+  f.metWren = true;
+  sayLine(state, 'Wren', opening, [
+    { label: 'About the gate?', action: 'wrengate' },
+    { label: 'About the pump?', action: 'wrenpump' },
+    { label: 'Just passing.', action: 'wrenpass' },
+  ]);
+}
+
 function runDialogueChoice(action) {
   playClickSound();
   if (action === 'kind') {
@@ -95,6 +122,15 @@ function runDialogueChoice(action) {
   } else if (action === 'fillhelp') {
     recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
     sayLine(state, 'Miro', 'Ring the tide bell: two short, one long. The token opens the pump.');
+  } else if (action === 'wrengate') {
+    state.flags.wrenGateHint = true;
+    recordHintInJournal(state, 'Wren', 'The gate wheel waits for slack tide — or a keeper with oil.');
+    sayLine(state, 'Wren', 'Open her and wait, and the fleet anchors far away. A lit lamp is the kinder road.');
+  } else if (action === 'wrenpump') {
+    recordHintInJournal(state, 'Wren', 'Token first, then the pump handle sings.');
+    sayLine(state, 'Wren', 'Ring Miro\'s thirsty signal for the token. Two short, one long — then my pump gives oil.');
+  } else if (action === 'wrenpass') {
+    sayLine(state, 'Wren', 'Then light her bright, keeper. I\'ll keep the gangway clear.');
   } else if (action === 'waittide') {
     narrate(chooseWaitForTide(state));
   } else if (action === 'keepworking') {
@@ -138,6 +174,8 @@ function useDockHotspot(id) {
     narrate(f.bellKnown || npcRemembersReturnedCompass(state) ? result.text : 'A long ring rolls over the harbor. Someone must know the signal.');
   } else if (id === 'miro') {
     talkToMiro();
+  } else if (id === 'wren') {
+    talkToWren();
   } else if (id === 'gatepump') {
     narrate(f.tokenTaken && !f.oilFilled
       ? 'Tide gate and oil pump, past the storehouse path. Your tide token opens the pump.'
@@ -231,6 +269,61 @@ function useHotspot(spot) {
   else if (state.scene === 'ferry') useFerryHotspot(spot.id);
 }
 
+const LOOK_TEXT = {
+  crate: 'A supply crate, stencilled for the festival. Something useful rattles inside.',
+  boards: 'Cracked boards over dark water. Brass glints below — too deep for fingers.',
+  bell: 'The tide bell. Its board shows the thirsty signal: two short, one long.',
+  bellrope: 'The long bell rope, worn smooth by harbor keepers.',
+  miro: 'Miro, ferry master, watching the dark lighthouse and the waiting fleet.',
+  wren: 'Wren, ferry keeper, signal flag in hand and eyes on the tide gate.',
+  gangway: 'The ferry gangway. Miro raises it when he is cross.',
+  gatepump: 'A painted sign: TIDE GATE and OIL PUMP, past the storehouse path.',
+  storepath: 'The storehouse path — the long way round to the gate and pump.',
+  lighthousedoor: 'The lighthouse door, ringed with a faint halo of lamplight.',
+  drawer: 'The lamp drawer. Wick shears and a lens cloth live here.',
+  window: 'Through the sea window, the festival fleet waits in the dusk.',
+  wick: 'The wick mechanism. A ragged wick flares; a trimmed one burns clean.',
+  reservoir: 'The oil reservoir. Dry reservoirs make dark lighthouses.',
+  lens: 'The great Fresnel lens. It can turn to aim its beam at bearings.',
+  lampchart: 'A pinned tide chart: fleet bearings 40, 95, 150 — in that order.',
+  lamp: 'The storm lamp, ready for a match once oil and wick agree.',
+  stairs: 'Iron stairs down to the dock.',
+  chart: 'The tide chart nailed by the ferry: bearings 40, 95, 150.',
+  pump: 'The storehouse pump. It wants a tide token before it gives oil.',
+  gate: 'The tide gate wheel. Opening it means waiting — and a far anchorage.',
+  barrels: 'Festival barrels, painted and waiting for a homecoming.',
+  backdock: 'The gangway back to the dock.',
+};
+
+const TALKABLE = new Set(['miro', 'wren']);
+const PICKUPABLE = new Set(['crate', 'boards', 'drawer']);
+const OPENABLE = new Set(['crate', 'drawer', 'lighthousedoor', 'gate', 'reservoir', 'gangway', 'storepath', 'stairs', 'backdock']);
+
+function lookAtHotspot(spot) {
+  playClickSound();
+  narrate(LOOK_TEXT[spot.id] || ('You look at the ' + spot.name + '.'));
+}
+
+function applyVerbToHotspot(spot, verb) {
+  if (verb === 'Look at') {
+    lookAtHotspot(spot);
+    return;
+  }
+  if (verb === 'Talk to' && !TALKABLE.has(spot.id)) {
+    narrate('The ' + spot.name + ' has nothing to say.');
+    return;
+  }
+  if (verb === 'Pick up' && !PICKUPABLE.has(spot.id)) {
+    narrate('You cannot pick up the ' + spot.name + '.');
+    return;
+  }
+  if (verb === 'Open' && !OPENABLE.has(spot.id)) {
+    narrate('The ' + spot.name + ' does not open.');
+    return;
+  }
+  useHotspot(spot);
+}
+
 function pointInRect(x, y, rect) {
   return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
 }
@@ -244,6 +337,13 @@ function restartGame() {
 export function handleGameClick(x, y) {
   wakeAudio();
   state.clicks += 1;
+  for (const rect of verbButtonRects()) {
+    if (pointInRect(x, y, rect)) {
+      setVerb(state, rect.verb);
+      playClickSound();
+      return;
+    }
+  }
   if (state.ending) {
     restartGame();
     return;
@@ -254,7 +354,7 @@ export function handleGameClick(x, y) {
       return;
     }
   }
-  if (state.dialogue && y >= 548 && y < 656) {
+  if (state.dialogue && y >= VERB_BAR_TOP && y < 656) {
     closeDialogue(state);
     return;
   }
@@ -272,10 +372,15 @@ export function handleGameClick(x, y) {
       return;
     }
   }
-  if (y >= 548) return;
+  if (y >= VERB_BAR_TOP) return;
   const spot = hotspotAtPoint(state, x, y);
   if (spot) {
+    if (state.verb === 'Look at') {
+      lookAtHotspot(spot);
+      return;
+    }
     state.pending = spot.id;
+    state.pendingVerb = state.verb;
     walkHeroTo(state, spot.walkTo.x, spot.walkTo.y);
     playClickSound();
     return;
@@ -346,14 +451,16 @@ function drawEndingBanner() {
 function renderGame() {
   paintScene(ctx, state);
   if (state.scene === 'dock' || state.ending) {
-    drawMiro(ctx, state.ending ? 580 : 195, state.ending ? 532 : 452, state, npcRemembersReturnedCompass(state), state.ending ? 1.26 : 1);
+    drawMiro(ctx, state.ending ? 580 : 195, state.ending ? 508 : 452, state, npcRemembersReturnedCompass(state), state.ending ? 1.26 : 1);
+    drawWren(ctx, state.ending ? 712 : 382, state.ending ? 508 : 468, state, state.ending ? 1.05 : 0.92);
   }
   drawWalkDestination(ctx, state);
   drawNara(ctx, state);
   if (!state.ending) drawHotspotHighlights(ctx, state);
   drawObjectiveBar();
   drawEndingBanner();
-  drawDialogueBox(ctx, state);
+  drawDialogueBox(ctx, state, sentenceLineFor(state));
+  drawVerbBar(ctx, state);
   drawInventoryStrip(ctx, state);
   drawJournalMiniPanel(ctx, state);
   drawJournalPanel(ctx, state);
@@ -367,8 +474,9 @@ function updateGame(dt) {
   const arrived = updateHeroWalk(state, dt);
   if (arrived && state.pending) {
     const id = state.pending;
+    const verb = state.pendingVerb;
     state.pending = null;
-    useHotspot({ id });
+    applyVerbToHotspot(hotspotById(state.scene, id) || { id, name: id }, verb);
   }
   if (state.message && state.time > state.messageUntil && !state.dialogue) {
     state.message = '';
@@ -388,7 +496,7 @@ canvas.addEventListener('mousemove', (event) => {
   state.mouse.x = point.x;
   state.mouse.y = point.y;
   state.mouse.inside = true;
-  state.hover = point.y < 548 ? hotspotAtPoint(state, point.x, point.y) : null;
+  state.hover = point.y < VERB_BAR_TOP ? hotspotAtPoint(state, point.x, point.y) : null;
 });
 
 canvas.addEventListener('mouseleave', () => {
@@ -403,6 +511,7 @@ canvas.addEventListener('click', (event) => {
 
 window.addEventListener('keydown', (event) => {
   if (event.key === 'j' || event.key === 'J') toggleJournal(state);
+  else if (event.key === 'v' || event.key === 'V') cycleVerb(state);
   else if (event.key === 'Escape') {
     closeDialogue(state);
     closeJournal(state);
@@ -427,6 +536,7 @@ window.__game = {
     return {
       scene: state.scene,
       ending: state.ending,
+      verb: state.verb,
       inventory: [...state.inventory],
       selected: state.selected,
       dialogue: state.dialogue ? state.dialogue.speaker + ': ' + state.dialogue.text : '',

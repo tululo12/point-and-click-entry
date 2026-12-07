@@ -27,6 +27,8 @@ function hoverSpot(state, id, mouseX, mouseY) {
 
 export function stageCoverShot(state) {
   state.scene = 'dock';
+  state.verb = 'Use';
+  state.flags.metWren = true;
   state.flags.hookTaken = true;
   state.flags.matchesTaken = true;
   state.flags.compassFound = true;
@@ -39,9 +41,9 @@ export function stageCoverShot(state) {
   giveItem(state, 'token');
   giveItem(state, 'matches');
   state.hero.x = 470;
-  state.hero.y = 522;
+  state.hero.y = 505;
   state.hero.tx = 560;
-  state.hero.ty = 520;
+  state.hero.ty = 505;
   state.hero.walking = true;
   state.hero.face = 1;
   state.hero.step = 2.2;
@@ -52,6 +54,8 @@ export function stageCoverShot(state) {
 
 export function stageLampRoomShot(state) {
   state.scene = 'lamproom';
+  state.verb = 'Use';
+  state.flags.metWren = true;
   state.flags.hookTaken = true;
   state.flags.matchesTaken = true;
   state.flags.compassFound = true;
@@ -77,10 +81,10 @@ export function stageLampRoomShot(state) {
   giveItem(state, 'matches');
   state.selected = 'oilcan';
   state.hero.x = 745;
-  state.hero.y = 522;
+  state.hero.y = 505;
   state.hero.walking = false;
   state.hero.face = 1;
-  hoverSpot(state, 'lens', 560, 345);
+  hoverSpot(state, 'lens', 340, 260);
   recordHintInJournal(state, 'Miro', 'Trim the wick first, or she\'ll flare.');
   recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
   recordHintInJournal(state, 'Tide chart', 'Fleet bearings in order: 40, 95, 150.');
@@ -97,6 +101,8 @@ export function stageLampRoomShot(state) {
 
 export function stageMiroShot(state) {
   state.scene = 'dock';
+  state.verb = 'Talk to';
+  state.flags.metWren = true;
   state.flags.hookTaken = true;
   state.flags.matchesTaken = true;
   state.flags.compassFound = true;
@@ -108,7 +114,7 @@ export function stageMiroShot(state) {
   recordHintInJournal(state, 'Miro', 'Trim the wick first, or she\'ll flare.');
   recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
   state.hero.x = 300;
-  state.hero.y = 512;
+  state.hero.y = 500;
   state.hero.walking = false;
   state.hero.face = -1;
   hoverSpot(state, 'miro', 250, 300);
@@ -123,6 +129,8 @@ export function stageMiroShot(state) {
 
 export function stageEndingShot(state) {
   state.scene = 'endingWin';
+  state.verb = 'Use';
+  state.flags.metWren = true;
   state.ending = 'win';
   state.flags.lampLit = true;
   state.flags.bearingsDone = [40, 95, 150];
@@ -132,7 +140,7 @@ export function stageEndingShot(state) {
   giveItem(state, 'oilcan');
   giveItem(state, 'matches');
   state.hero.x = 448;
-  state.hero.y = 532;
+  state.hero.y = 508;
   state.hero.walking = false;
   state.hero.face = 1;
   state.dialogue = null;
@@ -146,6 +154,8 @@ export function stageEndingShot(state) {
 }
 
 export function stageDarkEndingShot(state) {
+  state.verb = 'Use';
+  state.flags.metWren = true;
   state.flags.hookTaken = true;
   state.flags.matchesTaken = true;
   state.flags.compassFound = true;
@@ -159,7 +169,7 @@ export function stageDarkEndingShot(state) {
   giveItem(state, 'oilcan');
   const narration = chooseWaitForTide(state);
   state.hero.x = 448;
-  state.hero.y = 532;
+  state.hero.y = 508;
   state.hero.walking = false;
   state.hero.face = 1;
   state.dialogue = null;
