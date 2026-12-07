@@ -57,10 +57,10 @@ export function drawNara(ctx, state) {
   ctx.save();
   ctx.fillStyle = 'rgba(23,48,60,0.25)';
   ctx.beginPath();
-  ctx.ellipse(x, feet + 6, 44, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, feet + 6, 48, 11, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.translate(x, feet - bob);
-  ctx.scale(hero.face, 1);
+  ctx.scale(hero.face * 1.07, 1.07);
   ctx.strokeStyle = '#31424d';
   ctx.lineWidth = 13;
   ctx.lineCap = 'round';

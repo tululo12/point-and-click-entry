@@ -3,7 +3,7 @@
 // then hold still so the capture is the game itself, never a mockup.
 
 import { hotspotById } from './scenes.js';
-import { giveItem, returnCompassToMiro } from './puzzles.js';
+import { chooseWaitForTide, giveItem, returnCompassToMiro } from './puzzles.js';
 import { sayLine } from './dialogue.js';
 import { recordHintInJournal } from './journal.js';
 
@@ -66,7 +66,7 @@ export function stageLampRoomShot(state) {
   state.hero.y = 522;
   state.hero.walking = false;
   state.hero.face = 1;
-  hoverSpot(state, 'reservoir', 795, 430);
+  hoverSpot(state, 'reservoir', 765, 348);
   recordHintInJournal(state, 'Miro', 'Trim the wick first, or she\'ll flare.');
   recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
   state.journalOpen = true;
@@ -121,11 +121,39 @@ export function stageEndingShot(state) {
   state.mouse.inside = false;
 }
 
+export function stageDarkEndingShot(state) {
+  state.flags.hookTaken = true;
+  state.flags.matchesTaken = true;
+  state.flags.compassFound = true;
+  state.flags.metMiro = true;
+  state.flags.compassReturned = true;
+  state.flags.miroGrateful = true;
+  state.flags.chartRead = true;
+  state.puzzlesSolved = 4;
+  state.clicks = 31;
+  giveItem(state, 'hook');
+  giveItem(state, 'oilcan');
+  const narration = chooseWaitForTide(state);
+  state.hero.x = 430;
+  state.hero.y = 530;
+  state.hero.walking = false;
+  state.hero.face = 1;
+  state.dialogue = null;
+  state.message = narration;
+  state.messageUntil = 99;
+  state.hover = null;
+  state.mouse.x = 640;
+  state.mouse.y = 300;
+  freezeForShot(state, 11.5);
+  state.mouse.inside = false;
+}
+
 export function stageShotByName(state, name) {
   if (name === 'cover') stageCoverShot(state);
   else if (name === 'lamproom') stageLampRoomShot(state);
   else if (name === 'miro') stageMiroShot(state);
   else if (name === 'ending') stageEndingShot(state);
+  else if (name === 'endingdark') stageDarkEndingShot(state);
   else return false;
   return true;
 }

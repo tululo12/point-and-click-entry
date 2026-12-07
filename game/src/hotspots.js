@@ -53,26 +53,26 @@ export function drawHoverChip(ctx, state) {
   if (!state.hover) return;
   const text = hoverVerbFor(state, state.hover);
   ctx.font = TYPE.chip;
-  const w = ctx.measureText(text).width + 34;
+  const w = ctx.measureText(text).width + 44;
   const x = Math.min(Math.max(state.mouse.x + 18, 8), 1280 - w - 8);
-  const y = Math.max(state.mouse.y - 52, 56);
+  const y = Math.max(state.mouse.y - 62, 56);
   ctx.save();
   ctx.shadowColor = 'rgba(23,48,60,0.35)';
   ctx.shadowBlur = 10;
   ctx.shadowOffsetY = 4;
-  roundRectPath(ctx, x, y, w, 42, 10);
+  roundRectPath(ctx, x, y, w, 50, 12);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
   ctx.restore();
   ctx.strokeStyle = PALETTE.teal;
-  ctx.lineWidth = 3;
-  roundRectPath(ctx, x, y, w, 42, 10);
+  ctx.lineWidth = 4;
+  roundRectPath(ctx, x, y, w, 50, 12);
   ctx.stroke();
   ctx.fillStyle = PALETTE.ink;
   ctx.font = TYPE.chip;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + w / 2, y + 22);
+  ctx.fillText(text, x + w / 2, y + 26);
 }
 
 export function drawVerbCursor(ctx, state) {

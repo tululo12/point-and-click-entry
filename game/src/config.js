@@ -29,12 +29,18 @@ export const PALETTE = {
   teal: '#177e89',
   coral: '#ff7a59',
   leaf: '#4fae62',
+  dawnGreyTop: '#aac3ca',
+  dawnGreyMid: '#d9e3d9',
+  dawnGreyLow: '#f5efd7',
+  dawnSea: '#92b8c1',
+  dawnSail: '#dfe6dd',
+  dawnSun: '#f6eed3',
 };
 
 export const TYPE = {
   dialogue: '600 30px Georgia, "Times New Roman", serif',
   speaker: '700 26px Georgia, "Times New Roman", serif',
-  chip: '700 24px Verdana, Geneva, sans-serif',
+  chip: '700 27px Verdana, Geneva, sans-serif',
   label: '700 20px Verdana, Geneva, sans-serif',
   small: '600 19px Verdana, Geneva, sans-serif',
   banner: '700 64px Georgia, "Times New Roman", serif',

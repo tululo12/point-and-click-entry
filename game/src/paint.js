@@ -685,16 +685,32 @@ export function paintFleetHomecoming(ctx, state) {
 
 export function paintDarkDawn(ctx, state) {
   const sky = ctx.createLinearGradient(0, 0, 0, 548);
-  sky.addColorStop(0, '#6d7d88');
-  sky.addColorStop(0.6, '#9db3b8');
-  sky.addColorStop(1, '#c9c9bd');
+  sky.addColorStop(0, PALETTE.dawnGreyTop);
+  sky.addColorStop(0.55, PALETTE.dawnGreyMid);
+  sky.addColorStop(1, PALETTE.dawnGreyLow);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, 1280, 548);
-  ctx.fillStyle = '#5d7d88';
+  ctx.beginPath();
+  ctx.arc(640, 296, 96, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(246,238,211,0.45)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(640, 296, 62, 0, Math.PI * 2);
+  ctx.fillStyle = PALETTE.dawnSun;
+  ctx.fill();
+  ctx.fillStyle = PALETTE.dawnSea;
   ctx.fillRect(0, 340, 1280, 130);
-  paintFleetShip(ctx, 300, 390, 0.8, '#6d7d88');
-  paintFleetShip(ctx, 520, 405, 0.65, '#6d7d88');
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillRect(0, 340, 1280, 6);
+  paintSeaSparkles(ctx, state, 352);
+  paintFleetShip(ctx, 240, 392, 0.72, PALETTE.dawnSail);
+  paintFleetShip(ctx, 430, 406, 0.6, '#c9d4cf');
+  paintFleetShip(ctx, 640, 388, 0.8, PALETTE.dawnSail);
+  paintFleetShip(ctx, 830, 404, 0.62, '#c9d4cf');
+  paintGulls(ctx, state);
   paintLighthouse(ctx, state, false);
-  ctx.fillStyle = '#6d5a3f';
+  ctx.fillStyle = '#a37f4e';
   ctx.fillRect(0, 470, 1280, 78);
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.fillRect(0, 470, 1280, 5);
 }
