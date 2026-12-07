@@ -2,7 +2,7 @@
 // One job: find the touched place, name its verb, and draw the promise.
 
 import { ITEM_NAMES, PALETTE, TYPE, roundRectPath } from './config.js';
-import { hotspotsForScene } from './scenes.js';
+import { FLEET_BEARINGS, hotspotsForScene } from './scenes.js';
 
 export function hotspotAtPoint(state, x, y) {
   const spots = hotspotsForScene(state.scene);
@@ -15,10 +15,15 @@ export function hotspotAtPoint(state, x, y) {
 
 export function hoverVerbFor(state, spot) {
   if (!spot) return '';
+  if (spot.id === 'lens' && state.flags.lampLit) {
+    const next = FLEET_BEARINGS[state.flags.bearingsDone.length];
+    return next === undefined ? 'Aim lens — fleet lit' : 'Aim lens — next ' + next + '°';
+  }
   if (state.selected) {
     return 'Use ' + ITEM_NAMES[state.selected].toLowerCase() + ' on ' + spot.name;
   }
   if (spot.id === 'bell') return 'Ring the tide bell';
+  if (spot.id === 'lampchart' || spot.id === 'chart') return 'Read bearings 40° 95° 150°';
   if (spot.id === 'miro') return 'Talk to Miro';
   if (spot.id === 'reservoir') return 'Use oil can on reservoir';
   return spot.verb + ' ' + spot.name;

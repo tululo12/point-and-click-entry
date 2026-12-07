@@ -18,7 +18,7 @@ function hotspot(id, name, verb, x, y, w, h, walkX, walkY) {
 export const DOCK_HOTSPOTS = [
   hotspot('crate', 'supply crate', 'Open', 695, 408, 150, 108, 770, 520),
   hotspot('boards', 'cracked boards', 'Search', 330, 492, 190, 58, 420, 535),
-  hotspot('bell', 'tide bell', 'Ring', 548, 250, 110, 150, 560, 520),
+  hotspot('bell', 'tide bell', 'Ring', 548, 152, 126, 248, 560, 520),
   hotspot('bellrope', 'long bell rope', 'Pull', 646, 300, 44, 150, 620, 520),
   hotspot('miro', 'Miro', 'Talk to', 120, 270, 150, 185, 300, 500),
   hotspot('gangway', 'ferry gangway', 'Cross', 250, 430, 180, 60, 330, 505),
@@ -31,7 +31,8 @@ export const LAMPROOM_HOTSPOTS = [
   hotspot('window', 'sea window', 'Look at', 90, 110, 250, 210, 230, 500),
   hotspot('wick', 'wick mechanism', 'Trim', 560, 330, 180, 150, 600, 520),
   hotspot('reservoir', 'oil reservoir', 'Fill', 780, 350, 170, 140, 820, 520),
-  hotspot('lens', 'Fresnel lens', 'Use', 520, 90, 330, 250, 680, 500),
+  hotspot('lens', 'Fresnel lens', 'Use', 550, 85, 272, 260, 680, 500),
+  hotspot('lampchart', 'tide chart', 'Read', 358, 238, 188, 224, 450, 520),
   hotspot('lamp', 'storm lamp', 'Light', 980, 300, 150, 170, 1010, 520),
   hotspot('stairs', 'dock stairs', 'Descend', 1080, 450, 150, 90, 1100, 530),
 ];
@@ -64,6 +65,6 @@ export function objectiveForState(state) {
   if (!f.compassReturned) return 'Goal: return the brass compass to Miro.';
   if (!f.oilFilled && !f.reservoirFull && !f.lampLit) return 'Goal: fill the oil can at the storehouse pump.';
   if (!f.lampLit) return 'Goal: trim, clean, fill — then light the lamp.';
-  if (f.bearingsDone.length < 3) return 'Goal: aim the lens to the tide-chart bearings.';
+  if (f.bearingsDone.length < 3) return 'Goal: aim the lens — next bearing ' + FLEET_BEARINGS[f.bearingsDone.length] + '°.';
   return 'Goal: watch the fleet answer.';
 }

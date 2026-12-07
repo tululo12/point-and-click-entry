@@ -22,7 +22,7 @@ export function drawJournalPanel(ctx, state) {
   const y = 64;
   const w = 452;
   const lines = state.journal.length > 0 ? state.journal : ['No hints yet. Talk to people.'];
-  const h = 70 + lines.length * 56;
+  const h = 66 + lines.length * 48;
   ctx.save();
   ctx.shadowColor = 'rgba(23,48,60,0.35)';
   ctx.shadowBlur = 18;
@@ -40,9 +40,15 @@ export function drawJournalPanel(ctx, state) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillText("Nara's journal", x + 20, y + 14);
+  ctx.strokeStyle = PALETTE.brass;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x + 20, y + 46);
+  ctx.lineTo(x + w - 20, y + 46);
+  ctx.stroke();
   ctx.font = TYPE.small;
   lines.forEach((line, index) => {
-    wrapJournalLine(ctx, line, x + 20, y + 58 + index * 56, w - 40);
+    wrapJournalLine(ctx, line, x + 20, y + 56 + index * 48, w - 40);
   });
 }
 

@@ -30,8 +30,12 @@ export function stageCoverShot(state) {
   state.flags.matchesTaken = true;
   state.flags.compassFound = true;
   state.flags.metMiro = true;
+  state.flags.compassReturned = true;
+  state.flags.miroGrateful = true;
+  state.flags.bellKnown = true;
+  state.flags.tokenTaken = true;
   giveItem(state, 'hook');
-  giveItem(state, 'compass');
+  giveItem(state, 'token');
   state.hero.x = 470;
   state.hero.y = 522;
   state.hero.tx = 560;
@@ -53,10 +57,18 @@ export function stageLampRoomShot(state) {
   state.flags.compassReturned = true;
   state.flags.miroGrateful = true;
   state.flags.bellKnown = true;
-  state.flags.oilFilled = true;
+  state.flags.tokenTaken = true;
+  state.flags.oilFilled = false;
   state.flags.shearsTaken = true;
   state.flags.clothTaken = true;
   state.flags.wickTrimmed = true;
+  state.flags.lensClean = true;
+  state.flags.reservoirFull = true;
+  state.flags.lampLit = true;
+  state.flags.chartRead = true;
+  state.flags.bearingsDone = [40];
+  state.flags.lensBearing = 40;
+  state.puzzlesSolved = 8;
   giveItem(state, 'oilcan');
   giveItem(state, 'shears');
   giveItem(state, 'cloth');
@@ -66,12 +78,18 @@ export function stageLampRoomShot(state) {
   state.hero.y = 522;
   state.hero.walking = false;
   state.hero.face = 1;
-  hoverSpot(state, 'reservoir', 765, 348);
+  hoverSpot(state, 'lens', 560, 345);
   recordHintInJournal(state, 'Miro', 'Trim the wick first, or she\'ll flare.');
   recordHintInJournal(state, 'Miro', 'Two short, one long — the harbor\'s thirsty signal.');
+  recordHintInJournal(state, 'Tide chart', 'Fleet bearings in order: 40, 95, 150.');
   state.journalOpen = true;
-  state.dialogue = null;
-  state.message = 'The wick is trimmed. Now fill the reservoir.';
+  sayLine(state, 'Nara', 'Bearing 40 is lit. The chart order: 95 next, then 150.', [
+    { label: 'Aim 40°', action: 'aim40' },
+    { label: 'Aim 95°', action: 'aim95' },
+    { label: 'Aim 150°', action: 'aim150' },
+    { label: 'Aim 180°', action: 'aim180' },
+  ]);
+  state.message = '';
   freezeForShot(state, 9.25);
 }
 

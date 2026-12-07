@@ -165,6 +165,10 @@ function useLampRoomHotspot(id) {
     } else narrate('The drawer is empty. The tools are in your hands.');
   } else if (id === 'window') {
     narrate('Far out, the festival fleet waits in the dusk, flags furled.');
+  } else if (id === 'lampchart') {
+    f.chartRead = true;
+    recordHintInJournal(state, 'Tide chart', 'Fleet bearings in order: 40, 95, 150.');
+    narrate('The pinned chart reads: fleet bearings 40°, 95°, 150° — in that order.');
   } else if (id === 'wick') {
     narrate(trimWickWithShears(state));
   } else if (id === 'reservoir') {
@@ -305,30 +309,36 @@ function drawEndingBanner() {
   const won = state.ending === 'win';
   ctx.save();
   ctx.fillStyle = won ? 'rgba(23,48,60,0.9)' : 'rgba(40,48,54,0.92)';
-  roundRectPath(ctx, 90, 84, 660, 164, 20);
+  roundRectPath(ctx, 70, 80, 700, 172, 20);
   ctx.fill();
   ctx.strokeStyle = won ? PALETTE.sun : '#9db3b8';
   ctx.lineWidth = 5;
   ctx.stroke();
   ctx.fillStyle = won ? '#ffe9a8' : '#e8e8e8';
-  ctx.font = '700 52px Georgia, "Times New Roman", serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(won ? 'THE FLEET IS HOME' : 'THE LIGHT STAYS DARK', 420, 140);
+  const bannerTitle = won ? 'THE FLEET IS HOME' : 'THE LIGHT STAYS DARK';
+  let bannerSize = 57;
+  ctx.font = '700 ' + bannerSize + 'px Georgia, "Times New Roman", serif';
+  while (ctx.measureText(bannerTitle).width > 652 && bannerSize > 40) {
+    bannerSize -= 2;
+    ctx.font = '700 ' + bannerSize + 'px Georgia, "Times New Roman", serif';
+  }
+  ctx.fillText(bannerTitle, 420, 138);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '600 25px Georgia, serif';
+  ctx.font = '600 27px Georgia, serif';
   ctx.fillText(won
     ? 'Bearings lit 3/3 · Puzzles solved ' + state.puzzlesSolved + ' · Clicks ' + state.clicks
     : 'The fleet anchors far away. Click to try again.', 420, 192);
-  ctx.font = '600 21px Verdana, sans-serif';
-  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, 226);
+  ctx.font = '600 22px Verdana, sans-serif';
+  ctx.fillText(won ? 'Click anywhere to play again.' : 'Every keeper deserves a second dusk.', 420, 228);
   ctx.restore();
 }
 
 function renderGame() {
   paintScene(ctx, state);
-  if (state.scene === 'dock' || state.ending === 'win') {
-    drawMiro(ctx, state.ending === 'win' ? 560 : 195, state.ending === 'win' ? 530 : 452, state, npcRemembersReturnedCompass(state));
+  if (state.scene === 'dock' || state.ending) {
+    drawMiro(ctx, state.ending ? 560 : 195, state.ending ? 530 : 452, state, npcRemembersReturnedCompass(state));
   }
   drawWalkDestination(ctx, state);
   drawNara(ctx, state);

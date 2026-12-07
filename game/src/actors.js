@@ -108,6 +108,13 @@ export function drawNara(ctx, state) {
 
 function drawHandLantern(ctx, x, y, time) {
   ctx.save();
+  const halo = ctx.createRadialGradient(x, y - 3, 4, x, y - 3, 44);
+  halo.addColorStop(0, 'rgba(255,214,106,0.45)');
+  halo.addColorStop(1, 'rgba(255,214,106,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(x, y - 3, 44, 0, Math.PI * 2);
+  ctx.fill();
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -127,6 +134,29 @@ function drawHandLantern(ctx, x, y, time) {
   ctx.moveTo(x + 4, y - 20);
   ctx.quadraticCurveTo(x + 14, y - 36, x + 6, y - 52);
   ctx.stroke();
+  ctx.restore();
+}
+
+function drawCompassGlint(ctx, x, y, time) {
+  const pulse = 0.75 + 0.25 * Math.sin(time * 4.2);
+  const r = 13 * pulse;
+  ctx.save();
+  ctx.fillStyle = PALETTE.glintGold;
+  ctx.beginPath();
+  ctx.moveTo(x, y - r);
+  ctx.lineTo(x + r * 0.28, y - r * 0.28);
+  ctx.lineTo(x + r, y);
+  ctx.lineTo(x + r * 0.28, y + r * 0.28);
+  ctx.lineTo(x, y + r);
+  ctx.lineTo(x - r * 0.28, y + r * 0.28);
+  ctx.lineTo(x - r, y);
+  ctx.lineTo(x - r * 0.28, y - r * 0.28);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y, 3.2, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
   ctx.restore();
 }
 
@@ -179,19 +209,20 @@ export function drawMiro(ctx, x, feet, state, holdingCompass) {
   ctx.fill();
   if (holdingCompass) {
     ctx.beginPath();
-    ctx.arc(50, -96, 14, 0, Math.PI * 2);
+    ctx.arc(50, -96, 16, 0, Math.PI * 2);
     ctx.fillStyle = PALETTE.brass;
     ctx.fill();
     ctx.beginPath();
-    ctx.arc(50, -96, 8, 0, Math.PI * 2);
+    ctx.arc(50, -96, 9, 0, Math.PI * 2);
     ctx.fillStyle = PALETTE.paper;
     ctx.fill();
     ctx.strokeStyle = PALETTE.lighthouseRed;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(50, -96);
-    ctx.lineTo(56, -102);
+    ctx.lineTo(57, -103);
     ctx.stroke();
+    drawCompassGlint(ctx, 64, -110, state.time);
   }
   ctx.restore();
 }
